@@ -131,7 +131,7 @@ const Reports = () => {
         </div>
         <Button
           onClick={handleExportPDF}
-          className="bg-rose-500 hover:bg-rose-600 text-white btn-primary"
+          className="bg-gradient-to-r from-pink-400 to-rose-400 hover:from-pink-500 hover:to-rose-500 text-white btn-primary shadow-md"
           data-testid="export-pdf-button"
         >
           <Download className="w-5 h-5 mr-2" />
