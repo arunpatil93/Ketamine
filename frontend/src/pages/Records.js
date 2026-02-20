@@ -1,0 +1,402 @@
+import { useState, useEffect } from 'react';
+import axios from 'axios';
+import { toast } from 'sonner';
+import { Plus, Search, Edit2, Trash2, X } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../components/ui/dialog';
+import { Label } from '../components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
+
+const Records = () => {
+  const [records, setRecords] = useState([]);
+  const [filteredRecords, setFilteredRecords] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [showDialog, setShowDialog] = useState(false);
+  const [editingRecord, setEditingRecord] = useState(null);
+  const [formData, setFormData] = useState({
+    hospital_name: '',
+    patient_name: '',
+    patient_age: '',
+    patient_gender: 'Male',
+    date: '',
+    procedure: '',
+    anaesthesia_given: '',
+    charges: '',
+  });
+
+  useEffect(() => {
+    fetchRecords();
+  }, []);
+
+  useEffect(() => {
+    const filtered = records.filter(
+      (record) =>
+        record.hospital_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        record.patient.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        record.procedure.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+    setFilteredRecords(filtered);
+  }, [searchTerm, records]);
+
+  const fetchRecords = async () => {
+    try {
+      const response = await axios.get(`${API}/records`);
+      setRecords(response.data);
+      setFilteredRecords(response.data);
+      setLoading(false);
+    } catch (error) {
+      toast.error('Error fetching records');
+      setLoading(false);
+    }
+  };
+
+  const handleOpenDialog = (record = null) => {
+    if (record) {
+      setEditingRecord(record);
+      setFormData({
+        hospital_name: record.hospital_name,
+        patient_name: record.patient.name,
+        patient_age: record.patient.age.toString(),
+        patient_gender: record.patient.gender,
+        date: record.date,
+        procedure: record.procedure,
+        anaesthesia_given: record.anaesthesia_given,
+        charges: record.charges.toString(),
+      });
+    } else {
+      setEditingRecord(null);
+      setFormData({
+        hospital_name: '',
+        patient_name: '',
+        patient_age: '',
+        patient_gender: 'Male',
+        date: new Date().toISOString().split('T')[0],
+        procedure: '',
+        anaesthesia_given: '',
+        charges: '',
+      });
+    }
+    setShowDialog(true);
+  };
+
+  const handleCloseDialog = () => {
+    setShowDialog(false);
+    setEditingRecord(null);
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    const payload = {
+      hospital_name: formData.hospital_name,
+      patient: {
+        name: formData.patient_name,
+        age: parseInt(formData.patient_age),
+        gender: formData.patient_gender,
+      },
+      date: formData.date,
+      procedure: formData.procedure,
+      anaesthesia_given: formData.anaesthesia_given,
+      charges: parseFloat(formData.charges),
+    };
+
+    try {
+      if (editingRecord) {
+        await axios.put(`${API}/records/${editingRecord.id}`, payload);
+        toast.success('Record updated successfully');
+      } else {
+        await axios.post(`${API}/records`, payload);
+        toast.success('Record created successfully');
+      }
+      fetchRecords();
+      handleCloseDialog();
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Error saving record');
+    }
+  };
+
+  const handleDelete = async (recordId) => {
+    if (!window.confirm('Are you sure you want to delete this record?')) return;
+
+    try {
+      await axios.delete(`${API}/records/${recordId}`);
+      toast.success('Record deleted successfully');
+      fetchRecords();
+    } catch (error) {
+      toast.error('Error deleting record');
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-96">
+        <div className="text-slate-500">Loading...</div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6" data-testid="records-page">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 className="text-4xl font-bold text-slate-900 mb-2" style={{ fontFamily: 'Plus Jakarta Sans' }}>
+            Records Management
+          </h1>
+          <p className="text-slate-600">View, add, and manage anaesthesia records</p>
+        </div>
+        <Button
+          onClick={() => handleOpenDialog()}
+          className="bg-slate-900 hover:bg-slate-800 text-white btn-primary"
+          data-testid="add-record-button"
+        >
+          <Plus className="w-5 h-5 mr-2" />
+          Add Record
+        </Button>
+      </div>
+
+      <Card className="border-slate-200 shadow-sm">
+        <CardHeader className="border-b border-slate-200">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-slate-400" />
+            <Input
+              type="text"
+              placeholder="Search by hospital, patient, or procedure..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-10 h-12"
+              data-testid="search-input"
+            />
+          </div>
+        </CardHeader>
+        <CardContent className="p-0">
+          {filteredRecords.length === 0 ? (
+            <div className="p-8 text-center text-slate-500" data-testid="no-records-message">
+              No records found
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr className="bg-slate-50">
+                    <th className="text-left py-3 px-4 text-xs font-medium text-slate-500 uppercase tracking-wider">
+                      Serial
+                    </th>
+                    <th className="text-left py-3 px-4 text-xs font-medium text-slate-500 uppercase tracking-wider">
+                      Hospital
+                    </th>
+                    <th className="text-left py-3 px-4 text-xs font-medium text-slate-500 uppercase tracking-wider">
+                      Patient
+                    </th>
+                    <th className="text-left py-3 px-4 text-xs font-medium text-slate-500 uppercase tracking-wider">
+                      Age/Gender
+                    </th>
+                    <th className="text-left py-3 px-4 text-xs font-medium text-slate-500 uppercase tracking-wider">
+                      Date
+                    </th>
+                    <th className="text-left py-3 px-4 text-xs font-medium text-slate-500 uppercase tracking-wider">
+                      Procedure
+                    </th>
+                    <th className="text-left py-3 px-4 text-xs font-medium text-slate-500 uppercase tracking-wider">
+                      Anaesthesia
+                    </th>
+                    <th className="text-left py-3 px-4 text-xs font-medium text-slate-500 uppercase tracking-wider">
+                      Charges
+                    </th>
+                    <th className="text-left py-3 px-4 text-xs font-medium text-slate-500 uppercase tracking-wider">
+                      Actions
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredRecords.map((record, index) => (
+                    <tr
+                      key={record.id}
+                      className="border-b border-slate-100 table-row-hover"
+                      data-testid={`record-row-${index}`}
+                    >
+                      <td className="py-3 px-4 text-slate-700 font-medium">{record.serial_number}</td>
+                      <td className="py-3 px-4 text-slate-700">{record.hospital_name}</td>
+                      <td className="py-3 px-4 text-slate-700">{record.patient.name}</td>
+                      <td className="py-3 px-4 text-slate-700">
+                        {record.patient.age}Y / {record.patient.gender}
+                      </td>
+                      <td className="py-3 px-4 text-slate-700">{record.date}</td>
+                      <td className="py-3 px-4 text-slate-700">{record.procedure}</td>
+                      <td className="py-3 px-4 text-slate-700">{record.anaesthesia_given}</td>
+                      <td className="py-3 px-4 text-slate-700 font-medium">
+                        ₹{record.charges.toLocaleString('en-IN')}
+                      </td>
+                      <td className="py-3 px-4">
+                        <div className="flex items-center gap-2">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => handleOpenDialog(record)}
+                            className="h-8 w-8 text-slate-600 hover:text-slate-900"
+                            data-testid={`edit-record-${index}`}
+                          >
+                            <Edit2 className="w-4 h-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => handleDelete(record.id)}
+                            className="h-8 w-8 text-slate-600 hover:text-rose-600"
+                            data-testid={`delete-record-${index}`}
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <Dialog open={showDialog} onOpenChange={setShowDialog}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto" data-testid="record-dialog">
+          <DialogHeader>
+            <DialogTitle className="text-2xl font-bold text-slate-900" style={{ fontFamily: 'Plus Jakarta Sans' }}>
+              {editingRecord ? 'Edit Record' : 'Add New Record'}
+            </DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleSubmit} className="space-y-4 mt-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="hospital_name">Hospital Name *</Label>
+                <Input
+                  id="hospital_name"
+                  value={formData.hospital_name}
+                  onChange={(e) => setFormData({ ...formData, hospital_name: e.target.value })}
+                  required
+                  data-testid="hospital-name-input"
+                />
+              </div>
+              <div>
+                <Label htmlFor="date">Date *</Label>
+                <Input
+                  id="date"
+                  type="date"
+                  value={formData.date}
+                  onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+                  required
+                  data-testid="date-input"
+                />
+              </div>
+            </div>
+
+            <div className="border-t border-slate-200 pt-4">
+              <h3 className="font-semibold text-slate-900 mb-3">Patient Details</h3>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                  <Label htmlFor="patient_name">Name *</Label>
+                  <Input
+                    id="patient_name"
+                    value={formData.patient_name}
+                    onChange={(e) => setFormData({ ...formData, patient_name: e.target.value })}
+                    required
+                    data-testid="patient-name-input"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="patient_age">Age *</Label>
+                  <Input
+                    id="patient_age"
+                    type="number"
+                    min="0"
+                    value={formData.patient_age}
+                    onChange={(e) => setFormData({ ...formData, patient_age: e.target.value })}
+                    required
+                    data-testid="patient-age-input"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="patient_gender">Gender *</Label>
+                  <Select
+                    value={formData.patient_gender}
+                    onValueChange={(value) => setFormData({ ...formData, patient_gender: value })}
+                  >
+                    <SelectTrigger data-testid="patient-gender-select">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Male">Male</SelectItem>
+                      <SelectItem value="Female">Female</SelectItem>
+                      <SelectItem value="Other">Other</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <Label htmlFor="procedure">Procedure *</Label>
+              <Input
+                id="procedure"
+                value={formData.procedure}
+                onChange={(e) => setFormData({ ...formData, procedure: e.target.value })}
+                required
+                data-testid="procedure-input"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="anaesthesia_given">Anaesthesia Given *</Label>
+              <Input
+                id="anaesthesia_given"
+                value={formData.anaesthesia_given}
+                onChange={(e) => setFormData({ ...formData, anaesthesia_given: e.target.value })}
+                required
+                data-testid="anaesthesia-input"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="charges">Charges (₹) *</Label>
+              <Input
+                id="charges"
+                type="number"
+                min="0"
+                step="0.01"
+                value={formData.charges}
+                onChange={(e) => setFormData({ ...formData, charges: e.target.value })}
+                required
+                data-testid="charges-input"
+              />
+            </div>
+
+            <div className="flex justify-end gap-3 pt-4 border-t border-slate-200">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleCloseDialog}
+                data-testid="cancel-button"
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                className="bg-slate-900 hover:bg-slate-800 text-white btn-primary"
+                data-testid="submit-button"
+              >
+                {editingRecord ? 'Update' : 'Create'} Record
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+};
+
+export default Records;
