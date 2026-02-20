@@ -6,6 +6,22 @@ import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card'
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
+const getCurrencySymbol = (currency) => {
+  const symbols = {
+    INR: '₹',
+    USD: '$',
+    EUR: '€',
+    GBP: '£',
+    AED: 'د.إ',
+    JPY: '¥',
+    CNY: '¥',
+    AUD: 'A$',
+    CAD: 'C$',
+    CHF: 'CHF',
+  };
+  return symbols[currency] || currency;
+};
+
 const Dashboard = () => {
   const [stats, setStats] = useState({
     totalRecords: 0,
