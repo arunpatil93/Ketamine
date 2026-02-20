@@ -20,25 +20,25 @@ code {
 
 @layer base {
     :root {
-        --background: 220 25% 97%;
-        --foreground: 222 47% 11%;
+        --background: 220 60% 98%;
+        --foreground: 215 25% 27%;
         --card: 0 0% 100%;
-        --card-foreground: 222 47% 11%;
+        --card-foreground: 215 25% 27%;
         --popover: 0 0% 100%;
-        --popover-foreground: 222 47% 11%;
-        --primary: 222 47% 11%;
-        --primary-foreground: 210 40% 98%;
-        --secondary: 214 32% 91%;
-        --secondary-foreground: 222 47% 11%;
-        --muted: 210 40% 96%;
+        --popover-foreground: 215 25% 27%;
+        --primary: 220 40% 65%;
+        --primary-foreground: 0 0% 100%;
+        --secondary: 270 60% 95%;
+        --secondary-foreground: 215 25% 27%;
+        --muted: 220 40% 95%;
         --muted-foreground: 215 16% 47%;
-        --accent: 338 78% 60%;
-        --accent-foreground: 0 0% 100%;
+        --accent: 351 85% 82%;
+        --accent-foreground: 215 25% 27%;
         --destructive: 0 84% 60%;
-        --destructive-foreground: 210 40% 98%;
-        --border: 214 32% 91%;
-        --input: 214 32% 91%;
-        --ring: 222 47% 11%;
+        --destructive-foreground: 0 0% 100%;
+        --border: 220 30% 90%;
+        --input: 220 30% 95%;
+        --ring: 220 40% 65%;
         --radius: 0.75rem;
     }
 }
