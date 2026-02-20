@@ -43,7 +43,7 @@ const Login = ({ onLogin }) => {
         <div className="relative z-10 flex flex-col justify-center items-start p-16 text-white">
           <Activity className="w-16 h-16 mb-6" strokeWidth={1.5} />
           <h1 className="text-5xl font-bold mb-4" style={{ fontFamily: 'Plus Jakarta Sans' }}>
-            AnaesthesiFlow
+            Anaesthesia Flow
           </h1>
           <p className="text-xl text-slate-200 max-w-md leading-relaxed">
             Professional anaesthesia records management with comprehensive reporting and analytics.
