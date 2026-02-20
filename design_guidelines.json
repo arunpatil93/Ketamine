@@ -1,0 +1,139 @@
+{
+  "brand_identity": {
+    "name": "AnaesthesiFlow",
+    "tone": "Clinical Precision, Calm Authority, Modern Efficiency",
+    "visual_style": "Swiss Medical Clean",
+    "theme_mode": "light",
+    "emotional_goal": "Trust, Clarity, Reduced Cognitive Load"
+  },
+  "typography": {
+    "primary_font": "Plus Jakarta Sans",
+    "secondary_font": "DM Sans",
+    "mono_font": "JetBrains Mono",
+    "scale": {
+      "h1": "text-4xl font-bold tracking-tight text-slate-900",
+      "h2": "text-3xl font-semibold tracking-tight text-slate-900",
+      "h3": "text-2xl font-semibold tracking-tight text-slate-800",
+      "body": "text-base font-normal leading-relaxed text-slate-600",
+      "label": "text-sm font-medium uppercase tracking-wide text-slate-500",
+      "caption": "text-xs text-slate-400"
+    },
+    "installation": "Ensure fonts are imported via Google Fonts in index.html or CSS"
+  },
+  "colors": {
+    "palette": {
+      "primary": {
+        "DEFAULT": "#1E293B",
+        "foreground": "#F8FAFC",
+        "hover": "#334155"
+      },
+      "secondary": {
+        "DEFAULT": "#F1F5F9",
+        "foreground": "#0F172A",
+        "hover": "#E2E8F0"
+      },
+      "accent": {
+        "DEFAULT": "#F43F5E",
+        "foreground": "#FFFFFF",
+        "hover": "#E11D48"
+      },
+      "background": "#F8FAFC",
+      "surface": "#FFFFFF",
+      "border": "#E2E8F0",
+      "muted": "#94A3B8",
+      "success": "#10B981",
+      "warning": "#F59E0B",
+      "error": "#EF4444",
+      "info": "#3B82F6"
+    },
+    "chart_colors": [
+      "#3B82F6",
+      "#10B981",
+      "#F59E0B",
+      "#F43F5E",
+      "#8B5CF6",
+      "#06B6D4"
+    ],
+    "gradients": {
+      "subtle_bg": "bg-gradient-to-br from-slate-50 to-slate-100",
+      "active_state": "bg-slate-50 border-l-4 border-slate-900"
+    }
+  },
+  "layout_strategy": {
+    "container": "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8",
+    "dashboard_grid": "grid grid-cols-1 lg:grid-cols-12 gap-6",
+    "card_style": "bg-white rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow duration-200",
+    "spacing": {
+      "section_gap": "gap-8",
+      "internal_padding": "p-6",
+      "compact_padding": "p-4"
+    },
+    "sidebar": {
+      "width": "w-64",
+      "collapsed_width": "w-16",
+      "bg": "bg-white border-r border-slate-200"
+    }
+  },
+  "components": {
+    "Button": {
+      "default": "rounded-lg font-medium transition-all active:scale-95",
+      "primary": "bg-slate-900 text-white hover:bg-slate-800 shadow-sm",
+      "secondary": "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50",
+      "ghost": "hover:bg-slate-100 text-slate-600",
+      "danger": "bg-rose-50 text-rose-600 hover:bg-rose-100 hover:text-rose-700"
+    },
+    "Input": {
+      "base": "rounded-lg border-slate-200 bg-white focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400 transition-all placeholder:text-slate-400"
+    },
+    "Card": {
+      "base": "bg-white border border-slate-200 rounded-xl overflow-hidden"
+    },
+    "Table": {
+      "base": "w-full text-sm text-left",
+      "header": "bg-slate-50 text-slate-500 uppercase tracking-wider font-medium text-xs py-3 px-4",
+      "row": "border-b border-slate-100 hover:bg-slate-50/50 transition-colors",
+      "cell": "py-3 px-4 text-slate-700"
+    }
+  },
+  "motion": {
+    "page_transition": {
+      "initial": { "opacity": 0, "y": 10 },
+      "animate": { "opacity": 1, "y": 0 },
+      "exit": { "opacity": 0, "y": -10 },
+      "transition": { "duration": 0.3, "ease": "easeOut" }
+    },
+    "stagger_children": 0.05,
+    "hover_lift": "hover:-translate-y-1 hover:shadow-lg transition-all duration-300"
+  },
+  "visual_assets": {
+    "icons": "lucide-react",
+    "images": [
+      {
+        "category": "login_hero",
+        "url": "https://images.pexels.com/photos/15573565/pexels-photo-15573565.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "alt": "Minimalist architectural detail representing precision",
+        "usage": "Login page left panel background (50% width)"
+      },
+      {
+        "category": "dashboard_texture",
+        "url": "https://images.pexels.com/photos/35696867/pexels-photo-35696867.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "alt": "Abstract geometric structure",
+        "usage": "Subtle watermark or card background (low opacity)"
+      }
+    ]
+  },
+  "accessibility": {
+    "contrast_check": "Ensure text-slate-500 is only used on white backgrounds. Use text-slate-600 for body text.",
+    "focus_states": "Visible focus ring required (ring-2 ring-slate-900/20) for keyboard navigation",
+    "chart_patterns": "Use patterns or clear labels in charts, not just color"
+  },
+  "universal_guidelines": [
+    "Do not use gradients for text.",
+    "Avoid centered layouts for main dashboard content.",
+    "Use 'staggered' entrance animations for table rows.",
+    "Ensure all interactive elements have data-testid attributes.",
+    "Use Sonner for toast notifications.",
+    "For charts, use Recharts with the specified color palette."
+  ],
+  "instructions_to_main_agent": "Implement the Login page first with the hero image. Then build the Dashboard layout using the Sidebar component. Use the provided color palette strictly. Avoid default Tailwind blues; use the Slate scale provided."
+}
