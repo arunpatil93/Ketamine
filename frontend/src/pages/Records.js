@@ -69,6 +69,7 @@ const Records = () => {
         procedure: record.procedure,
         anaesthesia_given: record.anaesthesia_given,
         charges: record.charges.toString(),
+        currency: record.currency || 'INR',
       });
     } else {
       setEditingRecord(null);
@@ -81,6 +82,7 @@ const Records = () => {
         procedure: '',
         anaesthesia_given: '',
         charges: '',
+        currency: 'INR',
       });
     }
     setShowDialog(true);
