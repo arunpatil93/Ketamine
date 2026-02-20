@@ -107,6 +107,7 @@ const Records = () => {
       procedure: formData.procedure,
       anaesthesia_given: formData.anaesthesia_given,
       charges: parseFloat(formData.charges),
+      currency: formData.currency,
     };
 
     try {
