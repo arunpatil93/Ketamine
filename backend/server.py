@@ -1,4 +1,5 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException, Response
+from fastapi.responses import StreamingResponse
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -6,67 +7,266 @@ import os
 import logging
 from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict
-from typing import List
+from typing import List, Optional
 import uuid
 from datetime import datetime, timezone
-
+import bcrypt
+from io import BytesIO
+from reportlab.lib.pagesizes import letter, A4
+from reportlab.lib import colors
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer
+from reportlab.lib.units import inch
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
-# MongoDB connection
 mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
-# Create the main app without a prefix
 app = FastAPI()
-
-# Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
 
+class LoginRequest(BaseModel):
+    password: str
 
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
-    
+class LoginResponse(BaseModel):
+    success: bool
+    message: str
+    token: Optional[str] = None
+
+class PatientDetails(BaseModel):
+    name: str
+    age: int
+    gender: str
+
+class RecordCreate(BaseModel):
+    hospital_name: str
+    patient: PatientDetails
+    date: str
+    procedure: str
+    anaesthesia_given: str
+    charges: float
+
+class Record(BaseModel):
+    model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    serial_number: Optional[int] = None
+    hospital_name: str
+    patient: PatientDetails
+    date: str
+    procedure: str
+    anaesthesia_given: str
+    charges: float
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
+class RecordUpdate(BaseModel):
+    hospital_name: Optional[str] = None
+    patient: Optional[PatientDetails] = None
+    date: Optional[str] = None
+    procedure: Optional[str] = None
+    anaesthesia_given: Optional[str] = None
+    charges: Optional[float] = None
 
-# Add your routes to the router instead of directly to app
-@api_router.get("/")
-async def root():
-    return {"message": "Hello World"}
+class MonthlyStats(BaseModel):
+    month: str
+    total_cases: int
+    total_charges: float
+    hospitals: List[dict]
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
+@api_router.post("/auth/login", response_model=LoginResponse)
+async def login(request: LoginRequest):
+    ADMIN_PASSWORD = "admin123"
     
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
-    
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
+    if request.password == ADMIN_PASSWORD:
+        token = str(uuid.uuid4())
+        return LoginResponse(success=True, message="Login successful", token=token)
+    else:
+        raise HTTPException(status_code=401, detail="Invalid password")
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
+@api_router.post("/records", response_model=Record)
+async def create_record(record: RecordCreate):
+    count = await db.records.count_documents({})
+    serial_number = count + 1
     
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
+    record_obj = Record(
+        serial_number=serial_number,
+        **record.model_dump()
+    )
     
-    return status_checks
+    doc = record_obj.model_dump()
+    await db.records.insert_one(doc)
+    
+    return record_obj
 
-# Include the router in the main app
+@api_router.get("/records", response_model=List[Record])
+async def get_records(
+    hospital_name: Optional[str] = None,
+    start_date: Optional[str] = None,
+    end_date: Optional[str] = None
+):
+    query = {}
+    
+    if hospital_name:
+        query["hospital_name"] = {"$regex": hospital_name, "$options": "i"}
+    
+    if start_date and end_date:
+        query["date"] = {"$gte": start_date, "$lte": end_date}
+    elif start_date:
+        query["date"] = {"$gte": start_date}
+    elif end_date:
+        query["date"] = {"$lte": end_date}
+    
+    records = await db.records.find(query, {"_id": 0}).sort("serial_number", -1).to_list(1000)
+    return records
+
+@api_router.get("/records/{record_id}", response_model=Record)
+async def get_record(record_id: str):
+    record = await db.records.find_one({"id": record_id}, {"_id": 0})
+    if not record:
+        raise HTTPException(status_code=404, detail="Record not found")
+    return record
+
+@api_router.put("/records/{record_id}", response_model=Record)
+async def update_record(record_id: str, update: RecordUpdate):
+    existing_record = await db.records.find_one({"id": record_id}, {"_id": 0})
+    if not existing_record:
+        raise HTTPException(status_code=404, detail="Record not found")
+    
+    update_data = {k: v for k, v in update.model_dump().items() if v is not None}
+    
+    if update_data:
+        await db.records.update_one(
+            {"id": record_id},
+            {"$set": update_data}
+        )
+    
+    updated_record = await db.records.find_one({"id": record_id}, {"_id": 0})
+    return updated_record
+
+@api_router.delete("/records/{record_id}")
+async def delete_record(record_id: str):
+    result = await db.records.delete_one({"id": record_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Record not found")
+    return {"success": True, "message": "Record deleted successfully"}
+
+@api_router.get("/reports/monthly")
+async def get_monthly_report(year: int, month: int):
+    start_date = f"{year}-{month:02d}-01"
+    if month == 12:
+        end_date = f"{year + 1}-01-01"
+    else:
+        end_date = f"{year}-{month + 1:02d}-01"
+    
+    records = await db.records.find(
+        {"date": {"$gte": start_date, "$lt": end_date}},
+        {"_id": 0}
+    ).to_list(10000)
+    
+    total_cases = len(records)
+    total_charges = sum(r["charges"] for r in records)
+    
+    hospital_stats = {}
+    for record in records:
+        hospital = record["hospital_name"]
+        if hospital not in hospital_stats:
+            hospital_stats[hospital] = {"cases": 0, "charges": 0}
+        hospital_stats[hospital]["cases"] += 1
+        hospital_stats[hospital]["charges"] += record["charges"]
+    
+    hospitals = [
+        {"name": name, "cases": stats["cases"], "charges": stats["charges"]}
+        for name, stats in hospital_stats.items()
+    ]
+    
+    return {
+        "month": f"{year}-{month:02d}",
+        "total_cases": total_cases,
+        "total_charges": total_charges,
+        "hospitals": hospitals,
+        "records": records
+    }
+
+@api_router.get("/reports/export-pdf")
+async def export_pdf(year: int, month: int):
+    report_data = await get_monthly_report(year, month)
+    
+    buffer = BytesIO()
+    doc = SimpleDocTemplate(buffer, pagesize=A4)
+    story = []
+    styles = getSampleStyleSheet()
+    
+    title_style = ParagraphStyle(
+        'CustomTitle',
+        parent=styles['Heading1'],
+        fontSize=24,
+        textColor=colors.HexColor('#1E293B'),
+        spaceAfter=30,
+        alignment=1
+    )
+    
+    title = Paragraph(f"AnaesthesiFlow Monthly Report - {report_data['month']}", title_style)
+    story.append(title)
+    story.append(Spacer(1, 0.3*inch))
+    
+    summary_data = [
+        ['Total Cases', str(report_data['total_cases'])],
+        ['Total Charges', f"₹{report_data['total_charges']:,.2f}"]
+    ]
+    summary_table = Table(summary_data, colWidths=[3*inch, 3*inch])
+    summary_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#F1F5F9')),
+        ('TEXTCOLOR', (0, 0), (-1, -1), colors.HexColor('#1E293B')),
+        ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+        ('FONTNAME', (0, 0), (-1, -1), 'Helvetica-Bold'),
+        ('FONTSIZE', (0, 0), (-1, -1), 12),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
+        ('TOPPADDING', (0, 0), (-1, -1), 12),
+        ('GRID', (0, 0), (-1, -1), 1, colors.HexColor('#E2E8F0'))
+    ]))
+    story.append(summary_table)
+    story.append(Spacer(1, 0.4*inch))
+    
+    hospital_title = Paragraph("Hospital-wise Summary", styles['Heading2'])
+    story.append(hospital_title)
+    story.append(Spacer(1, 0.2*inch))
+    
+    hospital_data = [['Hospital Name', 'Cases', 'Charges']]
+    for hospital in report_data['hospitals']:
+        hospital_data.append([
+            hospital['name'],
+            str(hospital['cases']),
+            f"₹{hospital['charges']:,.2f}"
+        ])
+    
+    hospital_table = Table(hospital_data, colWidths=[3*inch, 1.5*inch, 1.5*inch])
+    hospital_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#1E293B')),
+        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+        ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+        ('FONTSIZE', (0, 0), (-1, 0), 10),
+        ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+        ('BACKGROUND', (0, 1), (-1, -1), colors.HexColor('#F8FAFC')),
+        ('TEXTCOLOR', (0, 1), (-1, -1), colors.HexColor('#334155')),
+        ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
+        ('FONTSIZE', (0, 1), (-1, -1), 9),
+        ('GRID', (0, 0), (-1, -1), 1, colors.HexColor('#E2E8F0')),
+        ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor('#F8FAFC')])
+    ]))
+    story.append(hospital_table)
+    
+    doc.build(story)
+    buffer.seek(0)
+    
+    return StreamingResponse(
+        buffer,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f"attachment; filename=report_{year}_{month:02d}.pdf"}
+    )
+
 app.include_router(api_router)
 
 app.add_middleware(
@@ -77,7 +277,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Configure logging
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
