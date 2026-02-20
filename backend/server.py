@@ -48,6 +48,7 @@ class RecordCreate(BaseModel):
     procedure: str
     anaesthesia_given: str
     charges: float
+    currency: str = "INR"
 
 class Record(BaseModel):
     model_config = ConfigDict(extra="ignore")
