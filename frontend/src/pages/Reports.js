@@ -325,14 +325,14 @@ const Reports = () => {
                   }}
                 />
                 <Legend />
-                <Line type="monotone" dataKey="cases" stroke="#F43F5E" strokeWidth={2} name="Cases" dot={{ r: 4 }} />
+                <Line type="monotone" dataKey="cases" stroke="#FDA4AF" strokeWidth={3} name="Cases" dot={{ r: 5, fill: '#FDA4AF' }} />
                 <Line
                   type="monotone"
                   dataKey="charges"
-                  stroke="#8B5CF6"
-                  strokeWidth={2}
-                  name="Charges (₹)"
-                  dot={{ r: 4 }}
+                  stroke="#C4B5FD"
+                  strokeWidth={3}
+                  name="Charges"
+                  dot={{ r: 5, fill: '#C4B5FD' }}
                 />
               </LineChart>
             </ResponsiveContainer>
