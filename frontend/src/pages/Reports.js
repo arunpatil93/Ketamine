@@ -226,8 +226,8 @@ const Reports = () => {
                   }}
                 />
                 <Legend />
-                <Bar dataKey="cases" fill="#3B82F6" name="Cases" radius={[8, 8, 0, 0]} />
-                <Bar dataKey="charges" fill="#10B981" name="Charges (₹)" radius={[8, 8, 0, 0]} />
+                <Bar dataKey="cases" fill="#93C5FD" name="Cases" radius={[8, 8, 0, 0]} />
+                <Bar dataKey="charges" fill="#86EFAC" name="Charges" radius={[8, 8, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           )}
