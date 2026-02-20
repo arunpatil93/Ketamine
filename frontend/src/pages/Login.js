@@ -85,7 +85,7 @@ const Login = ({ onLogin }) => {
                 <Button
                   type="submit"
                   disabled={loading}
-                  className="w-full h-12 bg-slate-900 hover:bg-slate-800 text-white font-medium rounded-lg btn-primary"
+                  className="w-full h-12 bg-gradient-to-r from-blue-400 to-purple-400 hover:from-blue-500 hover:to-purple-500 text-white font-medium rounded-lg btn-primary shadow-md"
                   data-testid="login-submit-button"
                 >
                   {loading ? 'Signing in...' : 'Sign In'}
