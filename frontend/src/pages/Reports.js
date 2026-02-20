@@ -302,9 +302,9 @@ const Reports = () => {
         </Card>
       </div>
 
-      <Card className="border-slate-200 shadow-sm" data-testid="daily-trend-line-chart-card">
-        <CardHeader className="border-b border-slate-200">
-          <CardTitle className="text-xl font-semibold text-slate-900" style={{ fontFamily: 'Plus Jakarta Sans' }}>
+      <Card className="border-purple-200 shadow-xl bg-white/95 backdrop-blur" data-testid="daily-trend-line-chart-card">
+        <CardHeader className="border-b border-purple-100 bg-gradient-to-r from-orange-50 to-amber-50">
+          <CardTitle className="text-xl font-semibold text-orange-900" style={{ fontFamily: 'Plus Jakarta Sans' }}>
             Daily Trend - Cases & Charges
           </CardTitle>
         </CardHeader>
