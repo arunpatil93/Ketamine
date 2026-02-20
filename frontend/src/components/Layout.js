@@ -45,7 +45,7 @@ const Layout = ({ children, onLogout }) => {
         <div className="flex flex-col h-full">
           <div className="p-6 border-b border-slate-200">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-slate-900 rounded-lg flex items-center justify-center">
+              <div className="w-10 h-10 bg-gradient-to-br from-blue-400 to-purple-400 rounded-lg flex items-center justify-center shadow-md">
                 <Activity className="w-6 h-6 text-white" />
               </div>
               <div>
