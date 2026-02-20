@@ -1,11 +1,11 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { toast } from 'sonner';
-import { Plus, Search, Edit2, Trash2, X } from 'lucide-react';
+import { Plus, Search, Edit2, Trash2 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '../components/ui/dialog';
 import { Label } from '../components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 
@@ -43,6 +43,7 @@ const Records = () => {
     date: '',
     procedure: '',
     anaesthesia_given: '',
+    asa_grade: 'ASA I',
     charges: '',
     currency: 'INR',
   });
@@ -84,6 +85,7 @@ const Records = () => {
         date: record.date,
         procedure: record.procedure,
         anaesthesia_given: record.anaesthesia_given,
+        asa_grade: record.asa_grade || 'ASA I',
         charges: record.charges.toString(),
         currency: record.currency || 'INR',
       });
@@ -97,6 +99,7 @@ const Records = () => {
         date: new Date().toISOString().split('T')[0],
         procedure: '',
         anaesthesia_given: '',
+        asa_grade: 'ASA I',
         charges: '',
         currency: 'INR',
       });
@@ -122,6 +125,7 @@ const Records = () => {
       date: formData.date,
       procedure: formData.procedure,
       anaesthesia_given: formData.anaesthesia_given,
+      asa_grade: formData.asa_grade,
       charges: parseFloat(formData.charges),
       currency: formData.currency,
     };
@@ -165,31 +169,31 @@ const Records = () => {
     <div className="space-y-6" data-testid="records-page">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-4xl font-bold text-slate-900 mb-2" style={{ fontFamily: 'Plus Jakarta Sans' }}>
-            Records Management
+          <h1 className="text-4xl font-bold text-white mb-2" style={{ fontFamily: 'Plus Jakarta Sans' }}>
+            Patient Records
           </h1>
-          <p className="text-slate-600">View, add, and manage anaesthesia records</p>
+          <p className="text-purple-100">View, add, and manage anaesthesia records</p>
         </div>
         <Button
           onClick={() => handleOpenDialog()}
-          className="bg-gradient-to-r from-blue-400 to-purple-400 hover:from-blue-500 hover:to-purple-500 text-white btn-primary shadow-md"
+          className="bg-gradient-to-r from-pink-500 to-orange-400 hover:from-pink-600 hover:to-orange-500 text-white btn-primary shadow-lg"
           data-testid="add-record-button"
         >
           <Plus className="w-5 h-5 mr-2" />
-          Add Record
+          Add New Record
         </Button>
       </div>
 
-      <Card className="border-slate-200 shadow-sm">
-        <CardHeader className="border-b border-slate-200">
+      <Card className="border-purple-200 shadow-xl bg-white/95 backdrop-blur">
+        <CardHeader className="border-b border-purple-100 bg-gradient-to-r from-purple-50 to-pink-50">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-slate-400" />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-purple-400" />
             <Input
               type="text"
               placeholder="Search by hospital, patient, or procedure..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10 h-12"
+              className="pl-10 h-12 border-purple-200 focus:ring-purple-500"
               data-testid="search-input"
             />
           </div>
@@ -203,54 +207,45 @@ const Records = () => {
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="bg-slate-50">
-                    <th className="text-left py-3 px-4 text-xs font-medium text-slate-500 uppercase tracking-wider">
-                      Serial
-                    </th>
-                    <th className="text-left py-3 px-4 text-xs font-medium text-slate-500 uppercase tracking-wider">
-                      Hospital
-                    </th>
-                    <th className="text-left py-3 px-4 text-xs font-medium text-slate-500 uppercase tracking-wider">
-                      Patient
-                    </th>
-                    <th className="text-left py-3 px-4 text-xs font-medium text-slate-500 uppercase tracking-wider">
-                      Age/Gender
-                    </th>
-                    <th className="text-left py-3 px-4 text-xs font-medium text-slate-500 uppercase tracking-wider">
-                      Date
-                    </th>
-                    <th className="text-left py-3 px-4 text-xs font-medium text-slate-500 uppercase tracking-wider">
-                      Procedure
-                    </th>
-                    <th className="text-left py-3 px-4 text-xs font-medium text-slate-500 uppercase tracking-wider">
-                      Anaesthesia
-                    </th>
-                    <th className="text-left py-3 px-4 text-xs font-medium text-slate-500 uppercase tracking-wider">
-                      Charges
-                    </th>
-                    <th className="text-left py-3 px-4 text-xs font-medium text-slate-500 uppercase tracking-wider">
-                      Actions
-                    </th>
+                  <tr className="bg-gradient-to-r from-purple-500 to-pink-500 text-white">
+                    <th className="text-left py-3 px-4 text-xs font-medium uppercase tracking-wider">Serial</th>
+                    <th className="text-left py-3 px-4 text-xs font-medium uppercase tracking-wider">Hospital</th>
+                    <th className="text-left py-3 px-4 text-xs font-medium uppercase tracking-wider">Patient</th>
+                    <th className="text-left py-3 px-4 text-xs font-medium uppercase tracking-wider">Age/Gender</th>
+                    <th className="text-left py-3 px-4 text-xs font-medium uppercase tracking-wider">Date</th>
+                    <th className="text-left py-3 px-4 text-xs font-medium uppercase tracking-wider">Procedure</th>
+                    <th className="text-left py-3 px-4 text-xs font-medium uppercase tracking-wider">ASA Grade</th>
+                    <th className="text-left py-3 px-4 text-xs font-medium uppercase tracking-wider">Anaesthesia</th>
+                    <th className="text-left py-3 px-4 text-xs font-medium uppercase tracking-wider">Charges</th>
+                    <th className="text-left py-3 px-4 text-xs font-medium uppercase tracking-wider">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {filteredRecords.map((record, index) => (
                     <tr
                       key={record.id}
-                      className="border-b border-slate-100 table-row-hover"
+                      className={`border-b border-purple-100 table-row-hover ${
+                        index % 2 === 0 ? 'bg-white' : 'bg-purple-50/30'
+                      }`}
                       data-testid={`record-row-${index}`}
                     >
-                      <td className="py-3 px-4 text-slate-700 font-medium">{record.serial_number}</td>
+                      <td className="py-3 px-4 text-slate-700 font-bold text-purple-600">{record.serial_number}</td>
                       <td className="py-3 px-4 text-slate-700">{record.hospital_name}</td>
-                      <td className="py-3 px-4 text-slate-700">{record.patient.name}</td>
+                      <td className="py-3 px-4 text-slate-700 font-medium">{record.patient.name}</td>
                       <td className="py-3 px-4 text-slate-700">
                         {record.patient.age}Y / {record.patient.gender}
                       </td>
                       <td className="py-3 px-4 text-slate-700">{record.date}</td>
                       <td className="py-3 px-4 text-slate-700">{record.procedure}</td>
+                      <td className="py-3 px-4">
+                        <span className="inline-block px-2 py-1 text-xs font-semibold rounded-full bg-gradient-to-r from-blue-500 to-cyan-500 text-white">
+                          {record.asa_grade || 'N/A'}
+                        </span>
+                      </td>
                       <td className="py-3 px-4 text-slate-700">{record.anaesthesia_given}</td>
-                      <td className="py-3 px-4 text-slate-700 font-medium">
-                        {getCurrencySymbol(record.currency || 'INR')}{record.charges.toLocaleString('en-IN')}
+                      <td className="py-3 px-4 text-slate-700 font-bold text-green-600">
+                        {getCurrencySymbol(record.currency || 'INR')}
+                        {record.charges.toLocaleString('en-IN')}
                       </td>
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-2">
@@ -258,7 +253,7 @@ const Records = () => {
                             variant="ghost"
                             size="icon"
                             onClick={() => handleOpenDialog(record)}
-                            className="h-8 w-8 text-slate-600 hover:text-slate-900"
+                            className="h-8 w-8 text-purple-600 hover:text-purple-900 hover:bg-purple-100"
                             data-testid={`edit-record-${index}`}
                           >
                             <Edit2 className="w-4 h-4" />
@@ -267,7 +262,7 @@ const Records = () => {
                             variant="ghost"
                             size="icon"
                             onClick={() => handleDelete(record.id)}
-                            className="h-8 w-8 text-slate-600 hover:text-rose-600"
+                            className="h-8 w-8 text-slate-600 hover:text-rose-600 hover:bg-rose-100"
                             data-testid={`delete-record-${index}`}
                           >
                             <Trash2 className="w-4 h-4" />
@@ -284,52 +279,69 @@ const Records = () => {
       </Card>
 
       <Dialog open={showDialog} onOpenChange={setShowDialog}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto" data-testid="record-dialog">
+        <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto bg-white" data-testid="record-dialog">
           <DialogHeader>
-            <DialogTitle className="text-2xl font-bold text-slate-900" style={{ fontFamily: 'Plus Jakarta Sans' }}>
-              {editingRecord ? 'Edit Record' : 'Add New Record'}
+            <DialogTitle className="text-3xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent" style={{ fontFamily: 'Plus Jakarta Sans' }}>
+              {editingRecord ? 'Edit Patient Record' : 'Add New Patient Record'}
             </DialogTitle>
+            <DialogDescription className="text-slate-600">
+              Fill in the patient and procedure details below
+            </DialogDescription>
           </DialogHeader>
-          <form onSubmit={handleSubmit} className="space-y-4 mt-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="hospital_name">Hospital Name *</Label>
-                <Input
-                  id="hospital_name"
-                  value={formData.hospital_name}
-                  onChange={(e) => setFormData({ ...formData, hospital_name: e.target.value })}
-                  required
-                  data-testid="hospital-name-input"
-                />
-              </div>
-              <div>
-                <Label htmlFor="date">Date *</Label>
-                <Input
-                  id="date"
-                  type="date"
-                  value={formData.date}
-                  onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                  required
-                  data-testid="date-input"
-                />
+          <form onSubmit={handleSubmit} className="space-y-6 mt-4">
+            {/* Hospital & Date Section */}
+            <div className="bg-gradient-to-r from-blue-50 to-cyan-50 p-6 rounded-xl border border-blue-200">
+              <h3 className="text-lg font-semibold text-blue-900 mb-4 flex items-center gap-2">
+                <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                Hospital & Date Information
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="hospital_name" className="text-blue-900 font-medium">Hospital Name *</Label>
+                  <Input
+                    id="hospital_name"
+                    value={formData.hospital_name}
+                    onChange={(e) => setFormData({ ...formData, hospital_name: e.target.value })}
+                    required
+                    className="mt-1 border-blue-200 focus:ring-blue-500"
+                    data-testid="hospital-name-input"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="date" className="text-blue-900 font-medium">Date *</Label>
+                  <Input
+                    id="date"
+                    type="date"
+                    value={formData.date}
+                    onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+                    required
+                    className="mt-1 border-blue-200 focus:ring-blue-500"
+                    data-testid="date-input"
+                  />
+                </div>
               </div>
             </div>
 
-            <div className="border-t border-slate-200 pt-4">
-              <h3 className="font-semibold text-slate-900 mb-3">Patient Details</h3>
+            {/* Patient Details Section */}
+            <div className="bg-gradient-to-r from-purple-50 to-pink-50 p-6 rounded-xl border border-purple-200">
+              <h3 className="text-lg font-semibold text-purple-900 mb-4 flex items-center gap-2">
+                <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
+                Patient Details
+              </h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
-                  <Label htmlFor="patient_name">Name *</Label>
+                  <Label htmlFor="patient_name" className="text-purple-900 font-medium">Name *</Label>
                   <Input
                     id="patient_name"
                     value={formData.patient_name}
                     onChange={(e) => setFormData({ ...formData, patient_name: e.target.value })}
                     required
+                    className="mt-1 border-purple-200 focus:ring-purple-500"
                     data-testid="patient-name-input"
                   />
                 </div>
                 <div>
-                  <Label htmlFor="patient_age">Age *</Label>
+                  <Label htmlFor="patient_age" className="text-purple-900 font-medium">Age (Years) *</Label>
                   <Input
                     id="patient_age"
                     type="number"
@@ -337,16 +349,17 @@ const Records = () => {
                     value={formData.patient_age}
                     onChange={(e) => setFormData({ ...formData, patient_age: e.target.value })}
                     required
+                    className="mt-1 border-purple-200 focus:ring-purple-500"
                     data-testid="patient-age-input"
                   />
                 </div>
                 <div>
-                  <Label htmlFor="patient_gender">Gender *</Label>
+                  <Label htmlFor="patient_gender" className="text-purple-900 font-medium">Gender *</Label>
                   <Select
                     value={formData.patient_gender}
                     onValueChange={(value) => setFormData({ ...formData, patient_gender: value })}
                   >
-                    <SelectTrigger data-testid="patient-gender-select">
+                    <SelectTrigger className="mt-1 border-purple-200" data-testid="patient-gender-select">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -359,65 +372,102 @@ const Records = () => {
               </div>
             </div>
 
-            <div>
-              <Label htmlFor="procedure">Procedure *</Label>
-              <Input
-                id="procedure"
-                value={formData.procedure}
-                onChange={(e) => setFormData({ ...formData, procedure: e.target.value })}
-                required
-                data-testid="procedure-input"
-              />
-            </div>
-
-            <div>
-              <Label htmlFor="anaesthesia_given">Anaesthesia Given *</Label>
-              <Input
-                id="anaesthesia_given"
-                value={formData.anaesthesia_given}
-                onChange={(e) => setFormData({ ...formData, anaesthesia_given: e.target.value })}
-                required
-                data-testid="anaesthesia-input"
-              />
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="currency">Currency *</Label>
-                <Select
-                  value={formData.currency}
-                  onValueChange={(value) => setFormData({ ...formData, currency: value })}
-                >
-                  <SelectTrigger data-testid="currency-select">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="INR">INR (₹) - Indian Rupee</SelectItem>
-                    <SelectItem value="USD">USD ($) - US Dollar</SelectItem>
-                    <SelectItem value="EUR">EUR (€) - Euro</SelectItem>
-                    <SelectItem value="GBP">GBP (£) - British Pound</SelectItem>
-                    <SelectItem value="AED">AED (د.إ) - UAE Dirham</SelectItem>
-                    <SelectItem value="JPY">JPY (¥) - Japanese Yen</SelectItem>
-                    <SelectItem value="CNY">CNY (¥) - Chinese Yuan</SelectItem>
-                    <SelectItem value="AUD">AUD (A$) - Australian Dollar</SelectItem>
-                    <SelectItem value="CAD">CAD (C$) - Canadian Dollar</SelectItem>
-                    <SelectItem value="CHF">CHF - Swiss Franc</SelectItem>
-                  </SelectContent>
-                </Select>
+            {/* Procedure & Anaesthesia Section */}
+            <div className="bg-gradient-to-r from-green-50 to-emerald-50 p-6 rounded-xl border border-green-200">
+              <h3 className="text-lg font-semibold text-green-900 mb-4 flex items-center gap-2">
+                <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                Procedure & Anaesthesia Details
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="procedure" className="text-green-900 font-medium">Procedure *</Label>
+                  <Input
+                    id="procedure"
+                    value={formData.procedure}
+                    onChange={(e) => setFormData({ ...formData, procedure: e.target.value })}
+                    required
+                    className="mt-1 border-green-200 focus:ring-green-500"
+                    data-testid="procedure-input"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="anaesthesia_given" className="text-green-900 font-medium">Anaesthesia Given *</Label>
+                  <Input
+                    id="anaesthesia_given"
+                    value={formData.anaesthesia_given}
+                    onChange={(e) => setFormData({ ...formData, anaesthesia_given: e.target.value })}
+                    required
+                    className="mt-1 border-green-200 focus:ring-green-500"
+                    data-testid="anaesthesia-input"
+                  />
+                </div>
+                <div className="md:col-span-2">
+                  <Label htmlFor="asa_grade" className="text-green-900 font-medium">ASA Physical Status Classification *</Label>
+                  <Select
+                    value={formData.asa_grade}
+                    onValueChange={(value) => setFormData({ ...formData, asa_grade: value })}
+                  >
+                    <SelectTrigger className="mt-1 border-green-200" data-testid="asa-grade-select">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="ASA I">ASA I - Normal healthy patient</SelectItem>
+                      <SelectItem value="ASA II">ASA II - Mild systemic disease</SelectItem>
+                      <SelectItem value="ASA III">ASA III - Severe systemic disease</SelectItem>
+                      <SelectItem value="ASA IV">ASA IV - Severe disease that is a constant threat to life</SelectItem>
+                      <SelectItem value="ASA V">ASA V - Moribund patient not expected to survive</SelectItem>
+                      <SelectItem value="ASA VI">ASA VI - Brain-dead organ donor</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
-              <div>
-                <Label htmlFor="charges">Charges *</Label>
-                <Input
-                  id="charges"
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  value={formData.charges}
-                  onChange={(e) => setFormData({ ...formData, charges: e.target.value })}
-                  required
-                  data-testid="charges-input"
-                  placeholder="0.00"
-                />
+            </div>
+
+            {/* Financial Details Section */}
+            <div className="bg-gradient-to-r from-orange-50 to-amber-50 p-6 rounded-xl border border-orange-200">
+              <h3 className="text-lg font-semibold text-orange-900 mb-4 flex items-center gap-2">
+                <div className="w-2 h-2 bg-orange-500 rounded-full"></div>
+                Financial Details
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="currency" className="text-orange-900 font-medium">Currency *</Label>
+                  <Select
+                    value={formData.currency}
+                    onValueChange={(value) => setFormData({ ...formData, currency: value })}
+                  >
+                    <SelectTrigger className="mt-1 border-orange-200" data-testid="currency-select">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="INR">INR (₹) - Indian Rupee</SelectItem>
+                      <SelectItem value="USD">USD ($) - US Dollar</SelectItem>
+                      <SelectItem value="EUR">EUR (€) - Euro</SelectItem>
+                      <SelectItem value="GBP">GBP (£) - British Pound</SelectItem>
+                      <SelectItem value="AED">AED (د.إ) - UAE Dirham</SelectItem>
+                      <SelectItem value="JPY">JPY (¥) - Japanese Yen</SelectItem>
+                      <SelectItem value="CNY">CNY (¥) - Chinese Yuan</SelectItem>
+                      <SelectItem value="AUD">AUD (A$) - Australian Dollar</SelectItem>
+                      <SelectItem value="CAD">CAD (C$) - Canadian Dollar</SelectItem>
+                      <SelectItem value="CHF">CHF - Swiss Franc</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label htmlFor="charges" className="text-orange-900 font-medium">Charges *</Label>
+                  <Input
+                    id="charges"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value={formData.charges}
+                    onChange={(e) => setFormData({ ...formData, charges: e.target.value })}
+                    required
+                    className="mt-1 border-orange-200 focus:ring-orange-500"
+                    data-testid="charges-input"
+                    placeholder="0.00"
+                  />
+                </div>
               </div>
             </div>
 
@@ -426,13 +476,14 @@ const Records = () => {
                 type="button"
                 variant="outline"
                 onClick={handleCloseDialog}
+                className="border-slate-300 hover:bg-slate-100"
                 data-testid="cancel-button"
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
-                className="bg-gradient-to-r from-blue-400 to-purple-400 hover:from-blue-500 hover:to-purple-500 text-white btn-primary shadow-md"
+                className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white btn-primary shadow-lg"
                 data-testid="submit-button"
               >
                 {editingRecord ? 'Update' : 'Create'} Record
