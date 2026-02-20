@@ -353,17 +353,17 @@ const Reports = () => {
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="bg-slate-50">
-                    <th className="text-left py-3 px-4 text-xs font-medium text-slate-500 uppercase tracking-wider">
+                  <tr className="bg-gradient-to-r from-pink-500 to-rose-500 text-white">
+                    <th className="text-left py-3 px-4 text-xs font-medium uppercase tracking-wider">
                       Hospital Name
                     </th>
-                    <th className="text-left py-3 px-4 text-xs font-medium text-slate-500 uppercase tracking-wider">
+                    <th className="text-left py-3 px-4 text-xs font-medium uppercase tracking-wider">
                       Total Cases
                     </th>
-                    <th className="text-left py-3 px-4 text-xs font-medium text-slate-500 uppercase tracking-wider">
+                    <th className="text-left py-3 px-4 text-xs font-medium uppercase tracking-wider">
                       Total Charges
                     </th>
-                    <th className="text-left py-3 px-4 text-xs font-medium text-slate-500 uppercase tracking-wider">
+                    <th className="text-left py-3 px-4 text-xs font-medium uppercase tracking-wider">
                       Avg Charge/Case
                     </th>
                   </tr>
