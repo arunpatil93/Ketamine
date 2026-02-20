@@ -71,6 +71,7 @@ class RecordUpdate(BaseModel):
     date: Optional[str] = None
     procedure: Optional[str] = None
     anaesthesia_given: Optional[str] = None
+    asa_grade: Optional[str] = None
     charges: Optional[float] = None
     currency: Optional[str] = None
 
