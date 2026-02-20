@@ -250,7 +250,7 @@ const Records = () => {
                       <td className="py-3 px-4 text-slate-700">{record.procedure}</td>
                       <td className="py-3 px-4 text-slate-700">{record.anaesthesia_given}</td>
                       <td className="py-3 px-4 text-slate-700 font-medium">
-                        ₹{record.charges.toLocaleString('en-IN')}
+                        {getCurrencySymbol(record.currency || 'INR')}{record.charges.toLocaleString('en-IN')}
                       </td>
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-2">
