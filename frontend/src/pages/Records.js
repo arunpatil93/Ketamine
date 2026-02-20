@@ -28,6 +28,7 @@ const Records = () => {
     procedure: '',
     anaesthesia_given: '',
     charges: '',
+    currency: 'INR',
   });
 
   useEffect(() => {
