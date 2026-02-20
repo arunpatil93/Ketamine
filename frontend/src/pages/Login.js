@@ -55,7 +55,7 @@ const Login = ({ onLogin }) => {
         <div className="w-full max-w-md">
           <div className="bg-white rounded-2xl border border-slate-200 p-8 shadow-sm">
             <div className="mb-8">
-              <div className="w-12 h-12 bg-slate-900 rounded-lg flex items-center justify-center mb-4">
+              <div className="w-12 h-12 bg-gradient-to-br from-blue-400 to-purple-400 rounded-lg flex items-center justify-center mb-4 shadow-lg">
                 <Lock className="w-6 h-6 text-white" />
               </div>
               <h2 className="text-3xl font-bold text-slate-900 mb-2" style={{ fontFamily: 'Plus Jakarta Sans' }}>
