@@ -180,22 +180,22 @@ const Reports = () => {
       </Card>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <Card className="border-slate-200 shadow-sm" data-testid="total-cases-card">
+        <Card className="border-0 shadow-xl bg-gradient-to-br from-blue-500 to-cyan-500 text-white" data-testid="total-cases-card">
           <CardContent className="p-6">
             <div className="text-center">
-              <p className="text-sm font-medium text-slate-500 uppercase tracking-wide mb-2">Total Cases</p>
-              <p className="text-5xl font-bold text-slate-900" style={{ fontFamily: 'Plus Jakarta Sans' }}>
+              <p className="text-sm font-medium text-white/80 uppercase tracking-wide mb-2">Total Cases</p>
+              <p className="text-5xl font-bold text-white" style={{ fontFamily: 'Plus Jakarta Sans' }}>
                 {reportData?.total_cases || 0}
               </p>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border-slate-200 shadow-sm" data-testid="total-charges-card">
+        <Card className="border-0 shadow-xl bg-gradient-to-br from-green-500 to-emerald-500 text-white" data-testid="total-charges-card">
           <CardContent className="p-6">
             <div className="text-center">
-              <p className="text-sm font-medium text-slate-500 uppercase tracking-wide mb-2">Total Charges</p>
-              <p className="text-5xl font-bold text-slate-900" style={{ fontFamily: 'Plus Jakarta Sans' }}>
+              <p className="text-sm font-medium text-white/80 uppercase tracking-wide mb-2">Total Charges</p>
+              <p className="text-5xl font-bold text-white" style={{ fontFamily: 'Plus Jakarta Sans' }}>
                 ₹{(reportData?.total_charges || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 })}
               </p>
             </div>
