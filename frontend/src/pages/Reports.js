@@ -268,9 +268,9 @@ const Reports = () => {
           </CardContent>
         </Card>
 
-        <Card className="border-slate-200 shadow-sm" data-testid="procedure-pie-chart-card">
-          <CardHeader className="border-b border-slate-200">
-            <CardTitle className="text-xl font-semibold text-slate-900" style={{ fontFamily: 'Plus Jakarta Sans' }}>
+        <Card className="border-purple-200 shadow-xl bg-white/95 backdrop-blur" data-testid="procedure-pie-chart-card">
+          <CardHeader className="border-b border-purple-100 bg-gradient-to-r from-green-50 to-emerald-50">
+            <CardTitle className="text-xl font-semibold text-green-900" style={{ fontFamily: 'Plus Jakarta Sans' }}>
               Procedure Distribution
             </CardTitle>
           </CardHeader>
