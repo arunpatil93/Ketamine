@@ -105,31 +105,37 @@ const Dashboard = () => {
   return (
     <div className="space-y-8" data-testid="dashboard-page">
       <div>
-        <h1 className="text-4xl font-bold text-slate-900 mb-2" style={{ fontFamily: 'Plus Jakarta Sans' }}>
+        <h1 className="text-4xl font-bold text-white mb-2" style={{ fontFamily: 'Plus Jakarta Sans' }}>
           Dashboard
         </h1>
-        <p className="text-slate-600">Welcome back! Here's an overview of your anaesthesia records.</p>
+        <p className="text-purple-100">Welcome back! Here's an overview of your anaesthesia records.</p>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {statCards.map((stat, index) => {
           const Icon = stat.icon;
+          const gradients = [
+            'from-blue-500 to-cyan-500',
+            'from-green-500 to-emerald-500',
+            'from-purple-500 to-pink-500',
+            'from-orange-500 to-red-500',
+          ];
           return (
             <Card
               key={index}
-              className="dashboard-card stat-card border-slate-200 shadow-sm"
+              className={`dashboard-card border-0 shadow-2xl bg-gradient-to-br ${gradients[index]} text-white`}
               data-testid={`stat-card-${index}`}
             >
               <CardContent className="p-6">
                 <div className="flex items-start justify-between">
                   <div>
-                    <p className="text-sm font-medium text-slate-500 uppercase tracking-wide mb-2">{stat.title}</p>
-                    <p className="text-3xl font-bold text-slate-900" style={{ fontFamily: 'Plus Jakarta Sans' }}>
+                    <p className="text-sm font-medium text-white/80 uppercase tracking-wide mb-2">{stat.title}</p>
+                    <p className="text-3xl font-bold text-white" style={{ fontFamily: 'Plus Jakarta Sans' }}>
                       {stat.value}
                     </p>
                   </div>
-                  <div className={`${stat.bgColor} ${stat.color} p-3 rounded-lg`}>
-                    <Icon className="w-6 h-6" />
+                  <div className="bg-white/20 backdrop-blur-sm p-3 rounded-lg">
+                    <Icon className="w-6 h-6 text-white" />
                   </div>
                 </div>
               </CardContent>
