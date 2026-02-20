@@ -172,7 +172,7 @@ const Records = () => {
         </div>
         <Button
           onClick={() => handleOpenDialog()}
-          className="bg-slate-900 hover:bg-slate-800 text-white btn-primary"
+          className="bg-gradient-to-r from-blue-400 to-purple-400 hover:from-blue-500 hover:to-purple-500 text-white btn-primary shadow-md"
           data-testid="add-record-button"
         >
           <Plus className="w-5 h-5 mr-2" />
