@@ -60,6 +60,7 @@ class Record(BaseModel):
     procedure: str
     anaesthesia_given: str
     charges: float
+    currency: str = "INR"
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
 class RecordUpdate(BaseModel):
