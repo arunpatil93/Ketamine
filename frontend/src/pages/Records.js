@@ -381,18 +381,44 @@ const Records = () => {
               />
             </div>
 
-            <div>
-              <Label htmlFor="charges">Charges (₹) *</Label>
-              <Input
-                id="charges"
-                type="number"
-                min="0"
-                step="0.01"
-                value={formData.charges}
-                onChange={(e) => setFormData({ ...formData, charges: e.target.value })}
-                required
-                data-testid="charges-input"
-              />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="currency">Currency *</Label>
+                <Select
+                  value={formData.currency}
+                  onValueChange={(value) => setFormData({ ...formData, currency: value })}
+                >
+                  <SelectTrigger data-testid="currency-select">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="INR">INR (₹) - Indian Rupee</SelectItem>
+                    <SelectItem value="USD">USD ($) - US Dollar</SelectItem>
+                    <SelectItem value="EUR">EUR (€) - Euro</SelectItem>
+                    <SelectItem value="GBP">GBP (£) - British Pound</SelectItem>
+                    <SelectItem value="AED">AED (د.إ) - UAE Dirham</SelectItem>
+                    <SelectItem value="JPY">JPY (¥) - Japanese Yen</SelectItem>
+                    <SelectItem value="CNY">CNY (¥) - Chinese Yuan</SelectItem>
+                    <SelectItem value="AUD">AUD (A$) - Australian Dollar</SelectItem>
+                    <SelectItem value="CAD">CAD (C$) - Canadian Dollar</SelectItem>
+                    <SelectItem value="CHF">CHF - Swiss Franc</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label htmlFor="charges">Charges *</Label>
+                <Input
+                  id="charges"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={formData.charges}
+                  onChange={(e) => setFormData({ ...formData, charges: e.target.value })}
+                  required
+                  data-testid="charges-input"
+                  placeholder="0.00"
+                />
+              </div>
             </div>
 
             <div className="flex justify-end gap-3 pt-4 border-t border-slate-200">
