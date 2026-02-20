@@ -1,6 +1,6 @@
 .App {
   min-height: 100vh;
-  background: linear-gradient(to bottom, #F0F9FF 0%, #FAF5FF 100%);
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
 }
 
 .dashboard-card {
