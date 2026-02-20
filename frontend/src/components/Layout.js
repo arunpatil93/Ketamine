@@ -22,7 +22,7 @@ const Layout = ({ children, onLogout }) => {
           <div className="flex items-center gap-2">
             <Activity className="w-8 h-8 text-slate-900" />
             <span className="text-xl font-bold text-slate-900" style={{ fontFamily: 'Plus Jakarta Sans' }}>
-              AnaesthesiFlow
+              Anaesthesia Flow
             </span>
           </div>
           <Button
