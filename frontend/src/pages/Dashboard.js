@@ -144,9 +144,9 @@ const Dashboard = () => {
         })}
       </div>
 
-      <Card className="border-slate-200 shadow-sm" data-testid="recent-records-card">
-        <CardHeader className="border-b border-slate-200">
-          <CardTitle className="text-2xl font-semibold text-slate-900" style={{ fontFamily: 'Plus Jakarta Sans' }}>
+      <Card className="border-purple-200 shadow-xl bg-white/95 backdrop-blur" data-testid="recent-records-card">
+        <CardHeader className="border-b border-purple-100 bg-gradient-to-r from-purple-50 to-pink-50">
+          <CardTitle className="text-2xl font-semibold text-purple-900" style={{ fontFamily: 'Plus Jakarta Sans' }}>
             Recent Records
           </CardTitle>
         </CardHeader>
