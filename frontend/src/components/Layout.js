@@ -50,7 +50,7 @@ const Layout = ({ children, onLogout }) => {
               </div>
               <div>
                 <h1 className="text-xl font-bold text-slate-900" style={{ fontFamily: 'Plus Jakarta Sans' }}>
-                  AnaesthesiFlow
+                  Anaesthesia Flow
                 </h1>
                 <p className="text-xs text-slate-500">Medical Records</p>
               </div>
