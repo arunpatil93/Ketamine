@@ -70,6 +70,7 @@ class RecordUpdate(BaseModel):
     procedure: Optional[str] = None
     anaesthesia_given: Optional[str] = None
     charges: Optional[float] = None
+    currency: Optional[str] = None
 
 class MonthlyStats(BaseModel):
     month: str
