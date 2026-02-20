@@ -432,7 +432,7 @@ const Records = () => {
               </Button>
               <Button
                 type="submit"
-                className="bg-slate-900 hover:bg-slate-800 text-white btn-primary"
+                className="bg-gradient-to-r from-blue-400 to-purple-400 hover:from-blue-500 hover:to-purple-500 text-white btn-primary shadow-md"
                 data-testid="submit-button"
               >
                 {editingRecord ? 'Update' : 'Create'} Record
