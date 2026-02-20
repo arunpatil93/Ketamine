@@ -124,14 +124,14 @@ const Reports = () => {
     <div className="space-y-6" data-testid="reports-page">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-4xl font-bold text-slate-900 mb-2" style={{ fontFamily: 'Plus Jakarta Sans' }}>
+          <h1 className="text-4xl font-bold text-white mb-2" style={{ fontFamily: 'Plus Jakarta Sans' }}>
             Monthly Reports
           </h1>
-          <p className="text-slate-600">Comprehensive analytics and visualizations</p>
+          <p className="text-purple-100">Comprehensive analytics and visualizations</p>
         </div>
         <Button
           onClick={handleExportPDF}
-          className="bg-gradient-to-r from-pink-400 to-rose-400 hover:from-pink-500 hover:to-rose-500 text-white btn-primary shadow-md"
+          className="bg-gradient-to-r from-pink-500 to-orange-500 hover:from-pink-600 hover:to-orange-600 text-white btn-primary shadow-lg"
           data-testid="export-pdf-button"
         >
           <Download className="w-5 h-5 mr-2" />
@@ -139,8 +139,8 @@ const Reports = () => {
         </Button>
       </div>
 
-      <Card className="border-slate-200 shadow-sm">
-        <CardContent className="p-6">
+      <Card className="border-purple-200 shadow-xl bg-white/95 backdrop-blur">
+        <CardContent className="p-6 bg-gradient-to-r from-blue-50 to-cyan-50">
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
             <Calendar className="w-5 h-5 text-slate-500" />
             <div className="flex flex-col sm:flex-row gap-3 flex-1">
