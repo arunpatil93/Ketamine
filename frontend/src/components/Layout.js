@@ -68,8 +68,8 @@ const Layout = ({ children, onLogout }) => {
                   onClick={() => setSidebarOpen(false)}
                   className={`flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition-all ${
                     active
-                      ? 'bg-slate-900 text-white shadow-sm'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                      ? 'bg-gradient-to-r from-blue-400 to-purple-400 text-white shadow-md'
+                      : 'text-slate-600 hover:bg-purple-50 hover:text-purple-600'
                   }`}
                   data-testid={`nav-${item.name.toLowerCase()}`}
                 >
