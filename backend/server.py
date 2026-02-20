@@ -47,6 +47,7 @@ class RecordCreate(BaseModel):
     date: str
     procedure: str
     anaesthesia_given: str
+    asa_grade: str
     charges: float
     currency: str = "INR"
 
