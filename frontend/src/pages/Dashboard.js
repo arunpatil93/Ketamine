@@ -1,0 +1,186 @@
+import { useState, useEffect } from 'react';
+import axios from 'axios';
+import { Activity, FileText, DollarSign, TrendingUp } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
+
+const Dashboard = () => {
+  const [stats, setStats] = useState({
+    totalRecords: 0,
+    totalCharges: 0,
+    thisMonthCases: 0,
+    thisMonthCharges: 0,
+  });
+  const [recentRecords, setRecentRecords] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchDashboardData();
+  }, []);
+
+  const fetchDashboardData = async () => {
+    try {
+      const recordsResponse = await axios.get(`${API}/records`);
+      const records = recordsResponse.data;
+
+      const now = new Date();
+      const currentMonth = now.getMonth() + 1;
+      const currentYear = now.getFullYear();
+      const currentMonthStr = `${currentYear}-${currentMonth.toString().padStart(2, '0')}`;
+
+      const thisMonthRecords = records.filter((r) => r.date.startsWith(currentMonthStr));
+
+      setStats({
+        totalRecords: records.length,
+        totalCharges: records.reduce((sum, r) => sum + r.charges, 0),
+        thisMonthCases: thisMonthRecords.length,
+        thisMonthCharges: thisMonthRecords.reduce((sum, r) => sum + r.charges, 0),
+      });
+
+      setRecentRecords(records.slice(0, 5));
+      setLoading(false);
+    } catch (error) {
+      console.error('Error fetching dashboard data:', error);
+      setLoading(false);
+    }
+  };
+
+  const statCards = [
+    {
+      title: 'Total Records',
+      value: stats.totalRecords,
+      icon: FileText,
+      color: 'text-blue-600',
+      bgColor: 'bg-blue-50',
+    },
+    {
+      title: 'Total Charges',
+      value: `₹${stats.totalCharges.toLocaleString('en-IN', { maximumFractionDigits: 0 })}`,
+      icon: DollarSign,
+      color: 'text-green-600',
+      bgColor: 'bg-green-50',
+    },
+    {
+      title: 'This Month Cases',
+      value: stats.thisMonthCases,
+      icon: TrendingUp,
+      color: 'text-amber-600',
+      bgColor: 'bg-amber-50',
+    },
+    {
+      title: 'This Month Charges',
+      value: `₹${stats.thisMonthCharges.toLocaleString('en-IN', { maximumFractionDigits: 0 })}`,
+      icon: Activity,
+      color: 'text-rose-600',
+      bgColor: 'bg-rose-50',
+    },
+  ];
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-96">
+        <div className="text-slate-500">Loading...</div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-8" data-testid="dashboard-page">
+      <div>
+        <h1 className="text-4xl font-bold text-slate-900 mb-2" style={{ fontFamily: 'Plus Jakarta Sans' }}>
+          Dashboard
+        </h1>
+        <p className="text-slate-600">Welcome back! Here's an overview of your anaesthesia records.</p>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        {statCards.map((stat, index) => {
+          const Icon = stat.icon;
+          return (
+            <Card
+              key={index}
+              className="dashboard-card stat-card border-slate-200 shadow-sm"
+              data-testid={`stat-card-${index}`}
+            >
+              <CardContent className="p-6">
+                <div className="flex items-start justify-between">
+                  <div>
+                    <p className="text-sm font-medium text-slate-500 uppercase tracking-wide mb-2">{stat.title}</p>
+                    <p className="text-3xl font-bold text-slate-900" style={{ fontFamily: 'Plus Jakarta Sans' }}>
+                      {stat.value}
+                    </p>
+                  </div>
+                  <div className={`${stat.bgColor} ${stat.color} p-3 rounded-lg`}>
+                    <Icon className="w-6 h-6" />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          );
+        })}
+      </div>
+
+      <Card className="border-slate-200 shadow-sm" data-testid="recent-records-card">
+        <CardHeader className="border-b border-slate-200">
+          <CardTitle className="text-2xl font-semibold text-slate-900" style={{ fontFamily: 'Plus Jakarta Sans' }}>
+            Recent Records
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="p-0">
+          {recentRecords.length === 0 ? (
+            <div className="p-8 text-center text-slate-500">No records found</div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr className="bg-slate-50">
+                    <th className="text-left py-3 px-4 text-xs font-medium text-slate-500 uppercase tracking-wider">
+                      Serial
+                    </th>
+                    <th className="text-left py-3 px-4 text-xs font-medium text-slate-500 uppercase tracking-wider">
+                      Hospital
+                    </th>
+                    <th className="text-left py-3 px-4 text-xs font-medium text-slate-500 uppercase tracking-wider">
+                      Patient
+                    </th>
+                    <th className="text-left py-3 px-4 text-xs font-medium text-slate-500 uppercase tracking-wider">
+                      Date
+                    </th>
+                    <th className="text-left py-3 px-4 text-xs font-medium text-slate-500 uppercase tracking-wider">
+                      Procedure
+                    </th>
+                    <th className="text-left py-3 px-4 text-xs font-medium text-slate-500 uppercase tracking-wider">
+                      Charges
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {recentRecords.map((record, index) => (
+                    <tr
+                      key={record.id}
+                      className="border-b border-slate-100 table-row-hover"
+                      data-testid={`recent-record-${index}`}
+                    >
+                      <td className="py-3 px-4 text-slate-700 font-medium">{record.serial_number}</td>
+                      <td className="py-3 px-4 text-slate-700">{record.hospital_name}</td>
+                      <td className="py-3 px-4 text-slate-700">{record.patient.name}</td>
+                      <td className="py-3 px-4 text-slate-700">{record.date}</td>
+                      <td className="py-3 px-4 text-slate-700">{record.procedure}</td>
+                      <td className="py-3 px-4 text-slate-700 font-medium">
+                        ₹{record.charges.toLocaleString('en-IN')}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+};
+
+export default Dashboard;
