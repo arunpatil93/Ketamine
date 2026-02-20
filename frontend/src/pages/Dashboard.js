@@ -157,23 +157,23 @@ const Dashboard = () => {
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="bg-slate-50">
-                    <th className="text-left py-3 px-4 text-xs font-medium text-slate-500 uppercase tracking-wider">
+                  <tr className="bg-gradient-to-r from-purple-500 to-pink-500 text-white">
+                    <th className="text-left py-3 px-4 text-xs font-medium uppercase tracking-wider">
                       Serial
                     </th>
-                    <th className="text-left py-3 px-4 text-xs font-medium text-slate-500 uppercase tracking-wider">
+                    <th className="text-left py-3 px-4 text-xs font-medium uppercase tracking-wider">
                       Hospital
                     </th>
-                    <th className="text-left py-3 px-4 text-xs font-medium text-slate-500 uppercase tracking-wider">
+                    <th className="text-left py-3 px-4 text-xs font-medium uppercase tracking-wider">
                       Patient
                     </th>
-                    <th className="text-left py-3 px-4 text-xs font-medium text-slate-500 uppercase tracking-wider">
+                    <th className="text-left py-3 px-4 text-xs font-medium uppercase tracking-wider">
                       Date
                     </th>
-                    <th className="text-left py-3 px-4 text-xs font-medium text-slate-500 uppercase tracking-wider">
+                    <th className="text-left py-3 px-4 text-xs font-medium uppercase tracking-wider">
                       Procedure
                     </th>
-                    <th className="text-left py-3 px-4 text-xs font-medium text-slate-500 uppercase tracking-wider">
+                    <th className="text-left py-3 px-4 text-xs font-medium uppercase tracking-wider">
                       Charges
                     </th>
                   </tr>
