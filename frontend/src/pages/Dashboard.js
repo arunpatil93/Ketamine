@@ -162,13 +162,13 @@ const Dashboard = () => {
                       Serial
                     </th>
                     <th className="text-left py-3 px-4 text-xs font-medium uppercase tracking-wider">
+                      Date
+                    </th>
+                    <th className="text-left py-3 px-4 text-xs font-medium uppercase tracking-wider">
                       Hospital
                     </th>
                     <th className="text-left py-3 px-4 text-xs font-medium uppercase tracking-wider">
                       Patient
-                    </th>
-                    <th className="text-left py-3 px-4 text-xs font-medium uppercase tracking-wider">
-                      Date
                     </th>
                     <th className="text-left py-3 px-4 text-xs font-medium uppercase tracking-wider">
                       Procedure
@@ -186,9 +186,9 @@ const Dashboard = () => {
                       data-testid={`recent-record-${index}`}
                     >
                       <td className="py-3 px-4 text-slate-700 font-medium">{record.serial_number}</td>
+                      <td className="py-3 px-4 text-slate-700">{record.date}</td>
                       <td className="py-3 px-4 text-slate-700">{record.hospital_name}</td>
                       <td className="py-3 px-4 text-slate-700">{record.patient.name}</td>
-                      <td className="py-3 px-4 text-slate-700">{record.date}</td>
                       <td className="py-3 px-4 text-slate-700">{record.procedure}</td>
                       <td className="py-3 px-4 text-slate-700 font-medium">
                         {getCurrencySymbol(record.currency || 'INR')}{record.charges.toLocaleString('en-IN')}
