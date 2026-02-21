@@ -339,7 +339,7 @@ const Records = () => {
             <div className="bg-gradient-to-r from-blue-50 to-cyan-50 p-6 rounded-xl border border-blue-200">
               <h3 className="text-lg font-semibold text-blue-900 mb-4 flex items-center gap-2">
                 <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-                Hospital & Date Information
+                Hospital, Date & Time Information
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
@@ -363,6 +363,30 @@ const Records = () => {
                     required
                     className="mt-1 border-blue-200 focus:ring-blue-500"
                     data-testid="date-input"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="time_in" className="text-blue-900 font-medium">Time In *</Label>
+                  <Input
+                    id="time_in"
+                    type="time"
+                    value={formData.time_in}
+                    onChange={(e) => setFormData({ ...formData, time_in: e.target.value })}
+                    required
+                    className="mt-1 border-blue-200 focus:ring-blue-500"
+                    data-testid="time-in-input"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="time_out" className="text-blue-900 font-medium">Time Out *</Label>
+                  <Input
+                    id="time_out"
+                    type="time"
+                    value={formData.time_out}
+                    onChange={(e) => setFormData({ ...formData, time_out: e.target.value })}
+                    required
+                    className="mt-1 border-blue-200 focus:ring-blue-500"
+                    data-testid="time-out-input"
                   />
                 </div>
               </div>
