@@ -35,6 +35,7 @@ const Records = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [showDialog, setShowDialog] = useState(false);
   const [editingRecord, setEditingRecord] = useState(null);
+  const [formLayout, setFormLayout] = useState('columnar'); // 'columnar' or 'tabular'
   const [formData, setFormData] = useState({
     hospital_name: '',
     patient_name: '',
