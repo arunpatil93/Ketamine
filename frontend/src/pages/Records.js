@@ -738,7 +738,7 @@ const Records = () => {
                         </Select>
                       </td>
                     </tr>
-                    <tr>
+                    <tr className="border-b border-purple-200">
                       <td className="py-3 px-4 font-semibold text-purple-900">Charges *</td>
                       <td className="py-3 px-4">
                         <Input
@@ -752,6 +752,19 @@ const Records = () => {
                           className="border-purple-200"
                           data-testid="charges-input"
                           placeholder="0.00"
+                        />
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="py-3 px-4 font-semibold text-purple-900">Remark</td>
+                      <td className="py-3 px-4">
+                        <textarea
+                          id="remark_tab"
+                          value={formData.remark}
+                          onChange={(e) => setFormData({ ...formData, remark: e.target.value })}
+                          className="w-full px-3 py-2 border border-purple-200 rounded-md focus:ring-purple-500 focus:border-purple-500 min-h-[60px]"
+                          data-testid="remark-input"
+                          placeholder="Enter any additional notes..."
                         />
                       </td>
                     </tr>
