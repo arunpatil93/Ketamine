@@ -61,11 +61,14 @@ class Record(BaseModel):
     hospital_name: str
     patient: PatientDetails
     date: str
+    time_in: Optional[str] = ""
+    time_out: Optional[str] = ""
     procedure: str
     anaesthesia_given: str
     asa_grade: Optional[str] = "ASA I"
     charges: float
     currency: str = "INR"
+    remark: Optional[str] = ""
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
 class RecordUpdate(BaseModel):
