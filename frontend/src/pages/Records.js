@@ -282,14 +282,41 @@ const Records = () => {
       <Dialog open={showDialog} onOpenChange={setShowDialog}>
         <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto bg-white" data-testid="record-dialog">
           <DialogHeader>
-            <DialogTitle className="text-3xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent" style={{ fontFamily: 'Plus Jakarta Sans' }}>
-              {editingRecord ? 'Edit Patient Record' : 'Add New Patient Record'}
-            </DialogTitle>
-            <DialogDescription className="text-slate-600">
-              Fill in the patient and procedure details below
-            </DialogDescription>
+            <div className="flex items-center justify-between">
+              <div>
+                <DialogTitle className="text-3xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent" style={{ fontFamily: 'Plus Jakarta Sans' }}>
+                  {editingRecord ? 'Edit Patient Record' : 'Add New Patient Record'}
+                </DialogTitle>
+                <DialogDescription className="text-slate-600">
+                  Fill in the patient and procedure details below
+                </DialogDescription>
+              </div>
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant={formLayout === 'columnar' ? 'default' : 'outline'}
+                  size="sm"
+                  onClick={() => setFormLayout('columnar')}
+                  className={formLayout === 'columnar' ? 'bg-purple-600 text-white' : ''}
+                >
+                  Columnar
+                </Button>
+                <Button
+                  type="button"
+                  variant={formLayout === 'tabular' ? 'default' : 'outline'}
+                  size="sm"
+                  onClick={() => setFormLayout('tabular')}
+                  className={formLayout === 'tabular' ? 'bg-purple-600 text-white' : ''}
+                >
+                  Tabular
+                </Button>
+              </div>
+            </div>
           </DialogHeader>
           <form onSubmit={handleSubmit} className="space-y-6 mt-4">
+            {formLayout === 'columnar' ? (
+              /* Columnar Layout */
+              <>
             {/* Hospital & Date Section */}
             <div className="bg-gradient-to-r from-blue-50 to-cyan-50 p-6 rounded-xl border border-blue-200">
               <h3 className="text-lg font-semibold text-blue-900 mb-4 flex items-center gap-2">
@@ -471,6 +498,178 @@ const Records = () => {
                 </div>
               </div>
             </div>
+              </>
+            ) : (
+              /* Tabular Layout */
+              <div className="bg-gradient-to-br from-purple-50 to-pink-50 p-6 rounded-xl border border-purple-200">
+                <table className="w-full">
+                  <tbody>
+                    <tr className="border-b border-purple-200">
+                      <td className="py-3 px-4 font-semibold text-purple-900 w-1/3">Hospital Name *</td>
+                      <td className="py-3 px-4">
+                        <Input
+                          id="hospital_name_tab"
+                          value={formData.hospital_name}
+                          onChange={(e) => setFormData({ ...formData, hospital_name: e.target.value })}
+                          required
+                          className="border-purple-200"
+                          data-testid="hospital-name-input"
+                        />
+                      </td>
+                    </tr>
+                    <tr className="border-b border-purple-200">
+                      <td className="py-3 px-4 font-semibold text-purple-900">Date *</td>
+                      <td className="py-3 px-4">
+                        <Input
+                          id="date_tab"
+                          type="date"
+                          value={formData.date}
+                          onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+                          required
+                          className="border-purple-200"
+                          data-testid="date-input"
+                        />
+                      </td>
+                    </tr>
+                    <tr className="border-b border-purple-200">
+                      <td className="py-3 px-4 font-semibold text-purple-900">Patient Name *</td>
+                      <td className="py-3 px-4">
+                        <Input
+                          id="patient_name_tab"
+                          value={formData.patient_name}
+                          onChange={(e) => setFormData({ ...formData, patient_name: e.target.value })}
+                          required
+                          className="border-purple-200"
+                          data-testid="patient-name-input"
+                        />
+                      </td>
+                    </tr>
+                    <tr className="border-b border-purple-200">
+                      <td className="py-3 px-4 font-semibold text-purple-900">Age (Years) *</td>
+                      <td className="py-3 px-4">
+                        <Input
+                          id="patient_age_tab"
+                          type="number"
+                          min="0"
+                          value={formData.patient_age}
+                          onChange={(e) => setFormData({ ...formData, patient_age: e.target.value })}
+                          required
+                          className="border-purple-200"
+                          data-testid="patient-age-input"
+                        />
+                      </td>
+                    </tr>
+                    <tr className="border-b border-purple-200">
+                      <td className="py-3 px-4 font-semibold text-purple-900">Gender *</td>
+                      <td className="py-3 px-4">
+                        <Select
+                          value={formData.patient_gender}
+                          onValueChange={(value) => setFormData({ ...formData, patient_gender: value })}
+                        >
+                          <SelectTrigger className="border-purple-200" data-testid="patient-gender-select">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="Male">Male</SelectItem>
+                            <SelectItem value="Female">Female</SelectItem>
+                            <SelectItem value="Other">Other</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </td>
+                    </tr>
+                    <tr className="border-b border-purple-200">
+                      <td className="py-3 px-4 font-semibold text-purple-900">Procedure *</td>
+                      <td className="py-3 px-4">
+                        <Input
+                          id="procedure_tab"
+                          value={formData.procedure}
+                          onChange={(e) => setFormData({ ...formData, procedure: e.target.value })}
+                          required
+                          className="border-purple-200"
+                          data-testid="procedure-input"
+                        />
+                      </td>
+                    </tr>
+                    <tr className="border-b border-purple-200">
+                      <td className="py-3 px-4 font-semibold text-purple-900">Anaesthesia Given *</td>
+                      <td className="py-3 px-4">
+                        <Input
+                          id="anaesthesia_given_tab"
+                          value={formData.anaesthesia_given}
+                          onChange={(e) => setFormData({ ...formData, anaesthesia_given: e.target.value })}
+                          required
+                          className="border-purple-200"
+                          data-testid="anaesthesia-input"
+                        />
+                      </td>
+                    </tr>
+                    <tr className="border-b border-purple-200">
+                      <td className="py-3 px-4 font-semibold text-purple-900">ASA Grade *</td>
+                      <td className="py-3 px-4">
+                        <Select
+                          value={formData.asa_grade}
+                          onValueChange={(value) => setFormData({ ...formData, asa_grade: value })}
+                        >
+                          <SelectTrigger className="border-purple-200" data-testid="asa-grade-select">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="ASA I">ASA I - Normal healthy patient</SelectItem>
+                            <SelectItem value="ASA II">ASA II - Mild systemic disease</SelectItem>
+                            <SelectItem value="ASA III">ASA III - Severe systemic disease</SelectItem>
+                            <SelectItem value="ASA IV">ASA IV - Severe disease that is a constant threat to life</SelectItem>
+                            <SelectItem value="ASA V">ASA V - Moribund patient not expected to survive</SelectItem>
+                            <SelectItem value="ASA VI">ASA VI - Brain-dead organ donor</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </td>
+                    </tr>
+                    <tr className="border-b border-purple-200">
+                      <td className="py-3 px-4 font-semibold text-purple-900">Currency *</td>
+                      <td className="py-3 px-4">
+                        <Select
+                          value={formData.currency}
+                          onValueChange={(value) => setFormData({ ...formData, currency: value })}
+                        >
+                          <SelectTrigger className="border-purple-200" data-testid="currency-select">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="INR">INR (₹) - Indian Rupee</SelectItem>
+                            <SelectItem value="USD">USD ($) - US Dollar</SelectItem>
+                            <SelectItem value="EUR">EUR (€) - Euro</SelectItem>
+                            <SelectItem value="GBP">GBP (£) - British Pound</SelectItem>
+                            <SelectItem value="AED">AED (د.إ) - UAE Dirham</SelectItem>
+                            <SelectItem value="JPY">JPY (¥) - Japanese Yen</SelectItem>
+                            <SelectItem value="CNY">CNY (¥) - Chinese Yuan</SelectItem>
+                            <SelectItem value="AUD">AUD (A$) - Australian Dollar</SelectItem>
+                            <SelectItem value="CAD">CAD (C$) - Canadian Dollar</SelectItem>
+                            <SelectItem value="CHF">CHF - Swiss Franc</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="py-3 px-4 font-semibold text-purple-900">Charges *</td>
+                      <td className="py-3 px-4">
+                        <Input
+                          id="charges_tab"
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          value={formData.charges}
+                          onChange={(e) => setFormData({ ...formData, charges: e.target.value })}
+                          required
+                          className="border-purple-200"
+                          data-testid="charges-input"
+                          placeholder="0.00"
+                        />
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            )}
 
             <div className="flex justify-end gap-3 pt-4 border-t border-slate-200">
               <Button
