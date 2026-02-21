@@ -223,6 +223,8 @@ const Records = () => {
                   <tr className="bg-gradient-to-r from-purple-500 to-pink-500 text-white">
                     <th className="text-left py-3 px-4 text-xs font-medium uppercase tracking-wider">Serial</th>
                     <th className="text-left py-3 px-4 text-xs font-medium uppercase tracking-wider">Date</th>
+                    <th className="text-left py-3 px-4 text-xs font-medium uppercase tracking-wider">Time In</th>
+                    <th className="text-left py-3 px-4 text-xs font-medium uppercase tracking-wider">Time Out</th>
                     <th className="text-left py-3 px-4 text-xs font-medium uppercase tracking-wider">Hospital</th>
                     <th className="text-left py-3 px-4 text-xs font-medium uppercase tracking-wider">Patient</th>
                     <th className="text-left py-3 px-4 text-xs font-medium uppercase tracking-wider">Age/Gender</th>
@@ -230,6 +232,7 @@ const Records = () => {
                     <th className="text-left py-3 px-4 text-xs font-medium uppercase tracking-wider">ASA Grade</th>
                     <th className="text-left py-3 px-4 text-xs font-medium uppercase tracking-wider">Anaesthesia</th>
                     <th className="text-left py-3 px-4 text-xs font-medium uppercase tracking-wider">Charges</th>
+                    <th className="text-left py-3 px-4 text-xs font-medium uppercase tracking-wider">Remark</th>
                     <th className="text-left py-3 px-4 text-xs font-medium uppercase tracking-wider">Actions</th>
                   </tr>
                 </thead>
@@ -244,6 +247,8 @@ const Records = () => {
                     >
                       <td className="py-3 px-4 text-slate-700 font-bold text-purple-600">{record.serial_number}</td>
                       <td className="py-3 px-4 text-slate-700">{record.date}</td>
+                      <td className="py-3 px-4 text-slate-700">{record.time_in || '-'}</td>
+                      <td className="py-3 px-4 text-slate-700">{record.time_out || '-'}</td>
                       <td className="py-3 px-4 text-slate-700">{record.hospital_name}</td>
                       <td className="py-3 px-4 text-slate-700 font-medium">{record.patient.name}</td>
                       <td className="py-3 px-4 text-slate-700">
@@ -260,6 +265,7 @@ const Records = () => {
                         {getCurrencySymbol(record.currency || 'INR')}
                         {record.charges.toLocaleString('en-IN')}
                       </td>
+                      <td className="py-3 px-4 text-slate-700 max-w-xs truncate">{record.remark || '-'}</td>
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-2">
                           <Button
