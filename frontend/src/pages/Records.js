@@ -87,11 +87,14 @@ const Records = () => {
         patient_age: record.patient.age.toString(),
         patient_gender: record.patient.gender,
         date: record.date,
+        time_in: record.time_in || '',
+        time_out: record.time_out || '',
         procedure: record.procedure,
         anaesthesia_given: record.anaesthesia_given,
         asa_grade: record.asa_grade || 'ASA I',
         charges: record.charges.toString(),
         currency: record.currency || 'INR',
+        remark: record.remark || '',
       });
     } else {
       setEditingRecord(null);
@@ -101,11 +104,14 @@ const Records = () => {
         patient_age: '',
         patient_gender: 'Male',
         date: new Date().toISOString().split('T')[0],
+        time_in: '',
+        time_out: '',
         procedure: '',
         anaesthesia_given: '',
         asa_grade: 'ASA I',
         charges: '',
         currency: 'INR',
+        remark: '',
       });
     }
     setShowDialog(true);
