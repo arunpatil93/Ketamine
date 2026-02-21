@@ -210,10 +210,10 @@ const Records = () => {
                 <thead>
                   <tr className="bg-gradient-to-r from-purple-500 to-pink-500 text-white">
                     <th className="text-left py-3 px-4 text-xs font-medium uppercase tracking-wider">Serial</th>
+                    <th className="text-left py-3 px-4 text-xs font-medium uppercase tracking-wider">Date</th>
                     <th className="text-left py-3 px-4 text-xs font-medium uppercase tracking-wider">Hospital</th>
                     <th className="text-left py-3 px-4 text-xs font-medium uppercase tracking-wider">Patient</th>
                     <th className="text-left py-3 px-4 text-xs font-medium uppercase tracking-wider">Age/Gender</th>
-                    <th className="text-left py-3 px-4 text-xs font-medium uppercase tracking-wider">Date</th>
                     <th className="text-left py-3 px-4 text-xs font-medium uppercase tracking-wider">Procedure</th>
                     <th className="text-left py-3 px-4 text-xs font-medium uppercase tracking-wider">ASA Grade</th>
                     <th className="text-left py-3 px-4 text-xs font-medium uppercase tracking-wider">Anaesthesia</th>
@@ -231,12 +231,12 @@ const Records = () => {
                       data-testid={`record-row-${index}`}
                     >
                       <td className="py-3 px-4 text-slate-700 font-bold text-purple-600">{record.serial_number}</td>
+                      <td className="py-3 px-4 text-slate-700">{record.date}</td>
                       <td className="py-3 px-4 text-slate-700">{record.hospital_name}</td>
                       <td className="py-3 px-4 text-slate-700 font-medium">{record.patient.name}</td>
                       <td className="py-3 px-4 text-slate-700">
                         {record.patient.age}Y / {record.patient.gender}
                       </td>
-                      <td className="py-3 px-4 text-slate-700">{record.date}</td>
                       <td className="py-3 px-4 text-slate-700">{record.procedure}</td>
                       <td className="py-3 px-4">
                         <span className="inline-block px-2 py-1 text-xs font-semibold rounded-full bg-gradient-to-r from-blue-500 to-cyan-500 text-white">
