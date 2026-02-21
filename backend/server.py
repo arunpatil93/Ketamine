@@ -45,11 +45,14 @@ class RecordCreate(BaseModel):
     hospital_name: str
     patient: PatientDetails
     date: str
+    time_in: str
+    time_out: str
     procedure: str
     anaesthesia_given: str
     asa_grade: str
     charges: float
     currency: str = "INR"
+    remark: str = ""
 
 class Record(BaseModel):
     model_config = ConfigDict(extra="ignore")
