@@ -133,11 +133,14 @@ const Records = () => {
         gender: formData.patient_gender,
       },
       date: formData.date,
+      time_in: formData.time_in,
+      time_out: formData.time_out,
       procedure: formData.procedure,
       anaesthesia_given: formData.anaesthesia_given,
       asa_grade: formData.asa_grade,
       charges: parseFloat(formData.charges),
       currency: formData.currency,
+      remark: formData.remark,
     };
 
     try {
