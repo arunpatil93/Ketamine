@@ -42,11 +42,14 @@ const Records = () => {
     patient_age: '',
     patient_gender: 'Male',
     date: '',
+    time_in: '',
+    time_out: '',
     procedure: '',
     anaesthesia_given: '',
     asa_grade: 'ASA I',
     charges: '',
     currency: 'INR',
+    remark: '',
   });
 
   useEffect(() => {
