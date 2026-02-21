@@ -83,7 +83,7 @@ class MonthlyStats(BaseModel):
 
 @api_router.post("/auth/login", response_model=LoginResponse)
 async def login(request: LoginRequest):
-    ADMIN_PASSWORD = "admin123"
+    ADMIN_PASSWORD = os.environ.get('ADMIN_PASSWORD', 'admin123')
     
     if request.password == ADMIN_PASSWORD:
         token = str(uuid.uuid4())
