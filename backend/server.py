@@ -75,11 +75,14 @@ class RecordUpdate(BaseModel):
     hospital_name: Optional[str] = None
     patient: Optional[PatientDetails] = None
     date: Optional[str] = None
+    time_in: Optional[str] = None
+    time_out: Optional[str] = None
     procedure: Optional[str] = None
     anaesthesia_given: Optional[str] = None
     asa_grade: Optional[str] = None
     charges: Optional[float] = None
     currency: Optional[str] = None
+    remark: Optional[str] = None
 
 class MonthlyStats(BaseModel):
     month: str
