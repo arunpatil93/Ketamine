@@ -540,6 +540,25 @@ const Records = () => {
                 </div>
               </div>
             </div>
+
+            {/* Remark Section */}
+            <div className="bg-gradient-to-r from-rose-50 to-pink-50 p-6 rounded-xl border border-rose-200">
+              <h3 className="text-lg font-semibold text-rose-900 mb-4 flex items-center gap-2">
+                <div className="w-2 h-2 bg-rose-500 rounded-full"></div>
+                Additional Information
+              </h3>
+              <div>
+                <Label htmlFor="remark" className="text-rose-900 font-medium">Remark</Label>
+                <textarea
+                  id="remark"
+                  value={formData.remark}
+                  onChange={(e) => setFormData({ ...formData, remark: e.target.value })}
+                  className="w-full mt-1 px-3 py-2 border border-rose-200 rounded-md focus:ring-rose-500 focus:border-rose-500 min-h-[80px]"
+                  data-testid="remark-input"
+                  placeholder="Enter any additional notes or remarks..."
+                />
+              </div>
+            </div>
               </>
             ) : (
               /* Tabular Layout */
@@ -570,6 +589,34 @@ const Records = () => {
                           required
                           className="border-purple-200"
                           data-testid="date-input"
+                        />
+                      </td>
+                    </tr>
+                    <tr className="border-b border-purple-200">
+                      <td className="py-3 px-4 font-semibold text-purple-900">Time In *</td>
+                      <td className="py-3 px-4">
+                        <Input
+                          id="time_in_tab"
+                          type="time"
+                          value={formData.time_in}
+                          onChange={(e) => setFormData({ ...formData, time_in: e.target.value })}
+                          required
+                          className="border-purple-200"
+                          data-testid="time-in-input"
+                        />
+                      </td>
+                    </tr>
+                    <tr className="border-b border-purple-200">
+                      <td className="py-3 px-4 font-semibold text-purple-900">Time Out *</td>
+                      <td className="py-3 px-4">
+                        <Input
+                          id="time_out_tab"
+                          type="time"
+                          value={formData.time_out}
+                          onChange={(e) => setFormData({ ...formData, time_out: e.target.value })}
+                          required
+                          className="border-purple-200"
+                          data-testid="time-out-input"
                         />
                       </td>
                     </tr>
