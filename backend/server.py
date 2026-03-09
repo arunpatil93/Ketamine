@@ -133,7 +133,7 @@ async def get_records(
     elif end_date:
         query["date"] = {"$lte": end_date}
     
-    records = await db.records.find(query, {"_id": 0}).sort("serial_number", -1).to_list(1000)
+    records = await db.records.find(query, {"_id": 0}).sort("serial_number", 1).to_list(1000)
     return records
 
 @api_router.get("/records/{record_id}", response_model=Record)
