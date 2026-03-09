@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field, ConfigDict
 from typing import List, Optional
 import uuid
 from datetime import datetime, timezone
+import pytz
 import bcrypt
 from io import BytesIO
 from reportlab.lib.pagesizes import letter, A4
@@ -20,6 +21,9 @@ from reportlab.lib.units import inch
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env', override=False)
+
+# Indian timezone
+IST = pytz.timezone('Asia/Kolkata')
 
 mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
@@ -102,11 +106,16 @@ async def login(request: LoginRequest):
 
 @api_router.post("/records", response_model=Record)
 async def create_record(record: RecordCreate):
-    count = await db.records.count_documents({})
-    serial_number = count + 1
+    # Get current time in IST
+    ist_now = datetime.now(IST)
+    
+    # Get all records sorted by creation time to assign correct serial number
+    all_records = await db.records.find({}, {"_id": 0, "created_at": 1}).sort("created_at", 1).to_list(10000)
+    serial_number = len(all_records) + 1
     
     record_obj = Record(
         serial_number=serial_number,
+        created_at=ist_now.isoformat(),
         **record.model_dump()
     )
     
@@ -166,6 +175,25 @@ async def delete_record(record_id: str):
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Record not found")
     return {"success": True, "message": "Record deleted successfully"}
+
+@api_router.post("/records/recalculate-serial-numbers")
+async def recalculate_serial_numbers():
+    """Recalculate all serial numbers based on creation timestamp"""
+    # Get all records sorted by creation time
+    all_records = await db.records.find({}, {"_id": 0}).sort("created_at", 1).to_list(10000)
+    
+    # Update each record with correct serial number
+    for index, record in enumerate(all_records, start=1):
+        await db.records.update_one(
+            {"id": record["id"]},
+            {"$set": {"serial_number": index}}
+        )
+    
+    return {
+        "success": True,
+        "message": f"Recalculated serial numbers for {len(all_records)} records",
+        "total_records": len(all_records)
+    }
 
 @api_router.get("/reports/monthly")
 async def get_monthly_report(year: int, month: int):
