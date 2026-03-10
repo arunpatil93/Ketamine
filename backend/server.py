@@ -109,9 +109,18 @@ async def create_record(record: RecordCreate):
     # Get current time in IST
     ist_now = datetime.now(IST)
     
-    # Get all records sorted by creation time to assign correct serial number
-    all_records = await db.records.find({}, {"_id": 0, "created_at": 1}).sort("created_at", 1).to_list(10000)
-    serial_number = len(all_records) + 1
+    # Get the highest serial number currently in the database
+    highest_record = await db.records.find_one(
+        {},
+        {"_id": 0, "serial_number": 1},
+        sort=[("serial_number", -1)]
+    )
+    
+    # New serial number is highest + 1, or 1 if no records exist
+    if highest_record and highest_record.get("serial_number"):
+        serial_number = highest_record["serial_number"] + 1
+    else:
+        serial_number = 1
     
     record_obj = Record(
         serial_number=serial_number,
@@ -174,6 +183,15 @@ async def delete_record(record_id: str):
     result = await db.records.delete_one({"id": record_id})
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Record not found")
+    
+    # Recalculate serial numbers after deletion to maintain sequence
+    all_records = await db.records.find({}, {"_id": 0}).sort("created_at", 1).to_list(10000)
+    for index, rec in enumerate(all_records, start=1):
+        await db.records.update_one(
+            {"id": rec["id"]},
+            {"$set": {"serial_number": index}}
+        )
+    
     return {"success": True, "message": "Record deleted successfully"}
 
 @api_router.post("/records/recalculate-serial-numbers")
