@@ -109,21 +109,9 @@ async def create_record(record: RecordCreate):
     # Get current time in IST
     ist_now = datetime.now(IST)
     
-    # Get the highest serial number currently in the database
-    highest_record = await db.records.find_one(
-        {},
-        {"_id": 0, "serial_number": 1},
-        sort=[("serial_number", -1)]
-    )
-    
-    # New serial number is highest + 1, or 1 if no records exist
-    if highest_record and highest_record.get("serial_number"):
-        serial_number = highest_record["serial_number"] + 1
-    else:
-        serial_number = 1
-    
+    # Create record with temporary serial number
     record_obj = Record(
-        serial_number=serial_number,
+        serial_number=0,  # Temporary, will be recalculated
         created_at=ist_now.isoformat(),
         **record.model_dump()
     )
@@ -131,7 +119,37 @@ async def create_record(record: RecordCreate):
     doc = record_obj.model_dump()
     await db.records.insert_one(doc)
     
-    return record_obj
+    # Recalculate all serial numbers based on date + time_in
+    await recalculate_serial_numbers_by_date()
+    
+    # Get the updated record with correct serial number
+    updated_record = await db.records.find_one({"id": record_obj.id}, {"_id": 0})
+    return updated_record
+
+
+async def recalculate_serial_numbers_by_date():
+    """Recalculate all serial numbers based on date and time_in fields"""
+    # Get all records sorted by date, then time_in, then created_at
+    all_records = await db.records.find({}, {"_id": 0}).to_list(10000)
+    
+    # Sort by date (primary), time_in (secondary), created_at (tertiary)
+    def sort_key(record):
+        date = record.get("date", "9999-99-99")
+        time_in = record.get("time_in", "99:99") or "99:99"
+        created_at = record.get("created_at", "")
+        return (date, time_in, created_at)
+    
+    sorted_records = sorted(all_records, key=sort_key)
+    
+    # Batch update serial numbers using bulk_write for better performance
+    from pymongo import UpdateOne
+    operations = [
+        UpdateOne({"id": rec["id"]}, {"$set": {"serial_number": index}})
+        for index, rec in enumerate(sorted_records, start=1)
+    ]
+    
+    if operations:
+        await db.records.bulk_write(operations)
 
 @api_router.get("/records", response_model=List[Record])
 async def get_records(
@@ -184,33 +202,21 @@ async def delete_record(record_id: str):
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Record not found")
     
-    # Recalculate serial numbers after deletion to maintain sequence
-    all_records = await db.records.find({}, {"_id": 0}).sort("created_at", 1).to_list(10000)
-    for index, rec in enumerate(all_records, start=1):
-        await db.records.update_one(
-            {"id": rec["id"]},
-            {"$set": {"serial_number": index}}
-        )
+    # Recalculate serial numbers after deletion based on date
+    await recalculate_serial_numbers_by_date()
     
     return {"success": True, "message": "Record deleted successfully"}
 
 @api_router.post("/records/recalculate-serial-numbers")
-async def recalculate_serial_numbers():
-    """Recalculate all serial numbers based on creation timestamp"""
-    # Get all records sorted by creation time
-    all_records = await db.records.find({}, {"_id": 0}).sort("created_at", 1).to_list(10000)
+async def recalculate_serial_numbers_endpoint():
+    """Manually recalculate all serial numbers based on date"""
+    await recalculate_serial_numbers_by_date()
     
-    # Update each record with correct serial number
-    for index, record in enumerate(all_records, start=1):
-        await db.records.update_one(
-            {"id": record["id"]},
-            {"$set": {"serial_number": index}}
-        )
-    
+    total = await db.records.count_documents({})
     return {
         "success": True,
-        "message": f"Recalculated serial numbers for {len(all_records)} records",
-        "total_records": len(all_records)
+        "message": f"Recalculated serial numbers for {total} records based on date",
+        "total_records": total
     }
 
 @api_router.get("/reports/monthly")
