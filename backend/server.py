@@ -43,6 +43,28 @@ class LoginResponse(BaseModel):
     success: bool
     message: str
     token: Optional[str] = None
+    user: Optional[dict] = None
+
+# User Registration Models
+class UserRegister(BaseModel):
+    full_name: str
+    email: str
+    phone: str
+    password: str
+
+class UserLogin(BaseModel):
+    email_or_phone: str
+    password: str
+
+class User(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    full_name: str
+    email: str
+    phone: str
+    password_hash: str
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    is_verified: bool = False
 
 class PatientDetails(BaseModel):
     name: str
@@ -101,15 +123,97 @@ class MonthlyStats(BaseModel):
     total_charges: float
     hospitals: List[dict]
 
-@api_router.post("/auth/login", response_model=LoginResponse)
-async def login(request: LoginRequest):
-    ADMIN_PASSWORD = os.environ.get('ADMIN_PASSWORD', 'admin123')
+@api_router.post("/auth/register")
+async def register(request: UserRegister):
+    # Check if email already exists
+    existing_email = await db.users.find_one({"email": request.email.lower()})
+    if existing_email:
+        raise HTTPException(status_code=400, detail="Email already registered")
     
-    if request.password == ADMIN_PASSWORD:
-        token = str(uuid.uuid4())
-        return LoginResponse(success=True, message="Login successful", token=token)
-    else:
-        raise HTTPException(status_code=401, detail="Invalid password")
+    # Check if phone already exists
+    existing_phone = await db.users.find_one({"phone": request.phone})
+    if existing_phone:
+        raise HTTPException(status_code=400, detail="Phone number already registered")
+    
+    # Hash password
+    password_hash = bcrypt.hashpw(request.password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
+    
+    # Create user
+    user = User(
+        full_name=request.full_name,
+        email=request.email.lower(),
+        phone=request.phone,
+        password_hash=password_hash,
+        is_verified=True  # Auto-verify for now
+    )
+    
+    user_doc = user.model_dump()
+    await db.users.insert_one(user_doc)
+    
+    # Generate token
+    token = str(uuid.uuid4())
+    
+    return {
+        "success": True,
+        "message": "Registration successful",
+        "token": token,
+        "user": {
+            "id": user.id,
+            "full_name": user.full_name,
+            "email": user.email,
+            "phone": user.phone
+        }
+    }
+
+
+@api_router.post("/auth/login", response_model=LoginResponse)
+async def login(request: UserLogin):
+    # Find user by email or phone
+    user = await db.users.find_one({
+        "$or": [
+            {"email": request.email_or_phone.lower()},
+            {"phone": request.email_or_phone}
+        ]
+    }, {"_id": 0})
+    
+    # Fallback to admin password for backward compatibility
+    if not user:
+        ADMIN_PASSWORD = os.environ.get('ADMIN_PASSWORD', 'admin123')
+        if request.password == ADMIN_PASSWORD:
+            token = str(uuid.uuid4())
+            return LoginResponse(
+                success=True, 
+                message="Login successful", 
+                token=token,
+                user={"full_name": "Admin", "email": "", "phone": ""}
+            )
+        else:
+            raise HTTPException(status_code=401, detail="Invalid email/phone or password")
+    
+    # Verify password
+    if not bcrypt.checkpw(request.password.encode('utf-8'), user['password_hash'].encode('utf-8')):
+        raise HTTPException(status_code=401, detail="Invalid email/phone or password")
+    
+    token = str(uuid.uuid4())
+    return LoginResponse(
+        success=True, 
+        message="Login successful", 
+        token=token,
+        user={
+            "id": user['id'],
+            "full_name": user['full_name'],
+            "email": user['email'],
+            "phone": user['phone']
+        }
+    )
+
+
+@api_router.get("/auth/user/{user_id}")
+async def get_user(user_id: str):
+    user = await db.users.find_one({"id": user_id}, {"_id": 0, "password_hash": 0})
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    return user
 
 @api_router.post("/records", response_model=Record)
 async def create_record(record: RecordCreate):

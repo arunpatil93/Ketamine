@@ -1,14 +1,18 @@
 import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { toast } from 'sonner';
-import { Lock, Activity } from 'lucide-react';
+import { Lock, Activity, Mail, Phone } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
+import { Label } from '../components/ui/label';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
 const Login = ({ onLogin }) => {
+  const navigate = useNavigate();
+  const [emailOrPhone, setEmailOrPhone] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -17,15 +21,19 @@ const Login = ({ onLogin }) => {
     setLoading(true);
 
     try {
-      const response = await axios.post(`${API}/auth/login`, { password });
+      const response = await axios.post(`${API}/auth/login`, { 
+        email_or_phone: emailOrPhone,
+        password 
+      });
       
       if (response.data.success) {
         localStorage.setItem('auth_token', response.data.token);
-        toast.success('Login successful!');
-        onLogin();
+        localStorage.setItem('user', JSON.stringify(response.data.user));
+        toast.success(`Welcome back, ${response.data.user?.full_name || 'Admin'}!`);
+        onLogin(response.data.token, response.data.user);
       }
     } catch (error) {
-      toast.error(error.response?.data?.detail || 'Invalid password');
+      toast.error(error.response?.data?.detail || 'Invalid credentials');
     } finally {
       setLoading(false);
     }
@@ -51,25 +59,43 @@ const Login = ({ onLogin }) => {
         </div>
       </div>
 
-      <div className="w-full lg:w-1/2 flex items-center justify-center p-8">
+      <div className="w-full lg:w-1/2 flex items-center justify-center p-8 bg-gradient-to-br from-purple-50 to-pink-50">
         <div className="w-full max-w-md">
-          <div className="bg-white rounded-2xl border border-slate-200 p-8 shadow-sm">
+          <div className="bg-white rounded-2xl border border-purple-100 p-8 shadow-xl">
             <div className="mb-8">
-              <div className="w-12 h-12 bg-gradient-to-br from-blue-400 to-purple-400 rounded-lg flex items-center justify-center mb-4 shadow-lg">
-                <Lock className="w-6 h-6 text-white" />
+              <div className="w-14 h-14 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center mb-4 shadow-lg">
+                <Lock className="w-7 h-7 text-white" />
               </div>
               <h2 className="text-3xl font-bold text-slate-900 mb-2" style={{ fontFamily: 'Plus Jakarta Sans' }}>
                 Welcome Back
               </h2>
-              <p className="text-slate-600">Enter your password to access the system</p>
+              <p className="text-slate-600">Sign in with your email or phone number</p>
             </div>
 
             <form onSubmit={handleSubmit} data-testid="login-form">
-              <div className="space-y-4">
+              <div className="space-y-5">
                 <div>
-                  <label htmlFor="password" className="block text-sm font-medium text-slate-700 mb-2">
+                  <Label htmlFor="emailOrPhone" className="text-slate-700 font-medium flex items-center gap-2 mb-2">
+                    <Mail className="w-4 h-4" />
+                    Email or Phone Number
+                  </Label>
+                  <Input
+                    id="emailOrPhone"
+                    type="text"
+                    value={emailOrPhone}
+                    onChange={(e) => setEmailOrPhone(e.target.value)}
+                    placeholder="Enter email or phone"
+                    required
+                    className="w-full h-12 text-base border-purple-200 focus:ring-purple-500"
+                    data-testid="email-phone-input"
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="password" className="text-slate-700 font-medium flex items-center gap-2 mb-2">
+                    <Lock className="w-4 h-4" />
                     Password
-                  </label>
+                  </Label>
                   <Input
                     id="password"
                     type="password"
@@ -77,7 +103,7 @@ const Login = ({ onLogin }) => {
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter password"
                     required
-                    className="w-full h-12 text-base"
+                    className="w-full h-12 text-base border-purple-200 focus:ring-purple-500"
                     data-testid="password-input"
                   />
                 </div>
@@ -85,7 +111,7 @@ const Login = ({ onLogin }) => {
                 <Button
                   type="submit"
                   disabled={loading}
-                  className="w-full h-12 bg-gradient-to-r from-blue-400 to-purple-400 hover:from-blue-500 hover:to-purple-500 text-white font-medium rounded-lg btn-primary shadow-md"
+                  className="w-full h-12 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-semibold rounded-lg btn-primary shadow-lg"
                   data-testid="login-submit-button"
                 >
                   {loading ? 'Signing in...' : 'Sign In'}
@@ -93,9 +119,18 @@ const Login = ({ onLogin }) => {
               </div>
             </form>
 
-            <div className="mt-6 p-4 bg-slate-50 rounded-lg border border-slate-200">
-              <p className="text-xs text-slate-600">
-                <span className="font-medium">Demo Credentials:</span> Password: admin123
+            <div className="mt-6 text-center">
+              <p className="text-slate-600">
+                Don't have an account?{' '}
+                <Link to="/register" className="text-purple-600 hover:text-purple-700 font-semibold">
+                  Create Account
+                </Link>
+              </p>
+            </div>
+
+            <div className="mt-6 p-4 bg-gradient-to-r from-purple-50 to-pink-50 rounded-xl border border-purple-100">
+              <p className="text-sm text-slate-600 text-center">
+                <span className="font-medium">Quick Access:</span> Use password <code className="bg-white px-2 py-1 rounded text-purple-600">admin123</code> to sign in
               </p>
             </div>
           </div>

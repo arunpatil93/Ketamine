@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Activity, LayoutDashboard, FileText, BarChart3, LogOut, Menu, X } from 'lucide-react';
+import { Activity, LayoutDashboard, FileText, BarChart3, LogOut, Menu, X, User } from 'lucide-react';
 import { Button } from './ui/button';
 
-const Layout = ({ children, onLogout }) => {
+const Layout = ({ children, onLogout, user }) => {
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
@@ -45,7 +45,7 @@ const Layout = ({ children, onLogout }) => {
         <div className="flex flex-col h-full">
           <div className="p-6 border-b border-slate-200">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-gradient-to-br from-blue-400 to-purple-400 rounded-lg flex items-center justify-center shadow-md">
+              <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-500 rounded-lg flex items-center justify-center shadow-md">
                 <Activity className="w-6 h-6 text-white" />
               </div>
               <div>
@@ -56,6 +56,25 @@ const Layout = ({ children, onLogout }) => {
               </div>
             </div>
           </div>
+
+          {/* User Profile Section */}
+          {user && (
+            <div className="p-4 border-b border-slate-200 bg-gradient-to-r from-purple-50 to-pink-50">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center shadow-md">
+                  <User className="w-5 h-5 text-white" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-semibold text-slate-900 truncate" data-testid="user-name">
+                    {user.full_name || 'Admin'}
+                  </p>
+                  <p className="text-xs text-slate-500 truncate" data-testid="user-email">
+                    {user.email || user.phone || ''}
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
 
           <nav className="flex-1 p-4 space-y-1">
             {navigation.map((item) => {
@@ -68,7 +87,7 @@ const Layout = ({ children, onLogout }) => {
                   onClick={() => setSidebarOpen(false)}
                   className={`flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition-all ${
                     active
-                      ? 'bg-gradient-to-r from-blue-400 to-purple-400 text-white shadow-md'
+                      ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white shadow-md'
                       : 'text-slate-600 hover:bg-purple-50 hover:text-purple-600'
                   }`}
                   data-testid={`nav-${item.name.toLowerCase()}`}
