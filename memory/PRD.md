@@ -3,11 +3,11 @@
 ## Original Problem Statement
 Build a full-stack application called "Anaesthesia Flow" for managing anaesthesia records with:
 - Create, Read, Update, and Delete anaesthesia records
-- Record fields: Serial Number, Hospital Name, Patient Details (Name, Age, Gender), Date, Time In, Time Out, Procedure Done, Anaesthesia Given, ASA Grade, Charges, Currency, and Remarks
+- Record fields: Serial Number, Hospital Name, Department, Patient Details (Name, Age, Gender), Date, Time In, Time Out, Procedure Done, Anaesthesia Given, ASA Grade, Charges, Currency, and Remarks
 - Simple password protection for login
 - Dashboard with key statistics and recent cases
 - Monthly reports with analytics and PDF export
-- Auto-incrementing serial numbers based on IST timezone
+- Auto-incrementing serial numbers based on procedure date
 
 ## Tech Stack
 - **Frontend:** React, Tailwind CSS, Shadcn UI, Recharts
@@ -24,10 +24,12 @@ Build a full-stack application called "Anaesthesia Flow" for managing anaesthesi
 
 ### Records Management (CRUD)
 - Create new anaesthesia records
-- View all records in a sortable table
+- View all records in a sortable table with Department column
 - Edit existing records
 - Delete records with confirmation
 - Dual layout forms (Columnar and Tabular)
+- **Department field** (General Surgery, Obstetrics and Gynaecology, Orthopedic, Urology)
+- **Time with AM/PM format** - Auto-detects current time from device
 
 ### Dashboard
 - Total Records count
@@ -35,34 +37,36 @@ Build a full-stack application called "Anaesthesia Flow" for managing anaesthesi
 - This Month Cases count
 - This Month Charges sum
 - Recent Records table
-- **NEW:** Add New Record button with form dialog
+- **Add New Record button** with full form dialog
 
 ### Reports
 - Monthly report generation
-- Hospital-wise statistics
-- Charts and visualizations
-- PDF export functionality
+- Hospital-wise statistics (charts + table)
+- **Department-wise statistics** (charts + table)
+- Procedure distribution pie chart
+- Daily trend line chart
+- PDF export with Department-wise and Hospital-wise summaries
 
-### Serial Number Logic (Updated)
+### Serial Number Logic
 - Auto-incrementing based on procedure DATE (not creation time)
 - When adding a record for a past date, serial numbers are recalculated
 - When deleting a record, all serial numbers are recalculated to maintain sequence
 
-### Hospital Auto-Suggest (NEW)
+### Hospital Auto-Suggest
 - Dropdown shows previously used hospital names
-- Works in both Dashboard and Records page
+- Works on both Dashboard and Records pages
 - Type-ahead filtering functionality
 
 ## API Endpoints
 - `POST /api/auth/login` - User authentication
 - `GET /api/records` - List all records
-- `POST /api/records` - Create new record
+- `POST /api/records` - Create new record (with department)
 - `PUT /api/records/{id}` - Update record
 - `DELETE /api/records/{id}` - Delete record
 - `GET /api/hospitals` - Get unique hospital names for auto-suggest
 - `POST /api/records/recalculate-serial-numbers` - Recalculate all serial numbers
-- `GET /api/reports/monthly` - Get monthly report data
-- `GET /api/reports/export-pdf` - Export report as PDF
+- `GET /api/reports/monthly` - Get monthly report data (includes department stats)
+- `GET /api/reports/export-pdf` - Export report as PDF (includes department summary)
 
 ## Database Schema
 ```
@@ -70,14 +74,15 @@ records: {
   id: str (UUID),
   serial_number: int,
   hospital_name: str,
+  department: str,  // General Surgery, Obstetrics and Gynaecology, Orthopedic, Urology
   patient: {
     name: str,
     age: int,
     gender: str
   },
   date: str (YYYY-MM-DD),
-  time_in: str,
-  time_out: str,
+  time_in: str (HH:MM 24-hour format),
+  time_out: str (HH:MM 24-hour format),
   procedure: str,
   anaesthesia_given: str,
   asa_grade: str,
@@ -96,8 +101,10 @@ records: {
 1. ✅ Fixed serial number logic to use procedure date instead of creation time
 2. ✅ Added "Add New Record" button and form dialog to Dashboard
 3. ✅ Implemented hospital name auto-suggest dropdown
-4. ✅ Explained Android app conversion process (requires Mobile Agent)
-5. ✅ Provided Emergent support contact information
+4. ✅ Added Time In/Out with AM/PM format and auto-detection
+5. ✅ Added Department field (General Surgery, Obstetrics and Gynaecology, Orthopedic, Urology)
+6. ✅ Added Department-wise reports with charts and tables
+7. ✅ Updated PDF export to include Department-wise summary
 
 ## Future/Backlog Tasks
 1. **P0:** Android App (Requires Mobile Agent + paid subscription)

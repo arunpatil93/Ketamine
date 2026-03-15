@@ -47,6 +47,7 @@ class PatientDetails(BaseModel):
 
 class RecordCreate(BaseModel):
     hospital_name: str
+    department: str = "General Surgery"
     patient: PatientDetails
     date: str
     time_in: str
@@ -63,6 +64,7 @@ class Record(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     serial_number: Optional[int] = None
     hospital_name: str
+    department: Optional[str] = "General Surgery"
     patient: PatientDetails
     date: str
     time_in: Optional[str] = ""
@@ -77,6 +79,7 @@ class Record(BaseModel):
 
 class RecordUpdate(BaseModel):
     hospital_name: Optional[str] = None
+    department: Optional[str] = None
     patient: Optional[PatientDetails] = None
     date: Optional[str] = None
     time_in: Optional[str] = None
@@ -247,6 +250,7 @@ async def get_monthly_report(year: int, month: int):
     total_cases = len(records)
     total_charges = sum(r["charges"] for r in records)
     
+    # Hospital-wise stats
     hospital_stats = {}
     for record in records:
         hospital = record["hospital_name"]
@@ -260,11 +264,26 @@ async def get_monthly_report(year: int, month: int):
         for name, stats in hospital_stats.items()
     ]
     
+    # Department-wise stats
+    department_stats = {}
+    for record in records:
+        department = record.get("department", "General Surgery")
+        if department not in department_stats:
+            department_stats[department] = {"cases": 0, "charges": 0}
+        department_stats[department]["cases"] += 1
+        department_stats[department]["charges"] += record["charges"]
+    
+    departments = [
+        {"name": name, "cases": stats["cases"], "charges": stats["charges"]}
+        for name, stats in department_stats.items()
+    ]
+    
     return {
         "month": f"{year}-{month:02d}",
         "total_cases": total_cases,
         "total_charges": total_charges,
         "hospitals": hospitals,
+        "departments": departments,
         "records": records
     }
 
@@ -308,6 +327,38 @@ async def export_pdf(year: int, month: int):
     story.append(summary_table)
     story.append(Spacer(1, 0.4*inch))
     
+    # Department-wise Summary
+    dept_title = Paragraph("Department-wise Summary", styles['Heading2'])
+    story.append(dept_title)
+    story.append(Spacer(1, 0.2*inch))
+    
+    dept_data = [['Department', 'Cases', 'Charges']]
+    for dept in report_data.get('departments', []):
+        dept_data.append([
+            dept['name'],
+            str(dept['cases']),
+            f"₹{dept['charges']:,.2f}"
+        ])
+    
+    dept_table = Table(dept_data, colWidths=[3*inch, 1.5*inch, 1.5*inch])
+    dept_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#7C3AED')),
+        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+        ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+        ('FONTSIZE', (0, 0), (-1, 0), 10),
+        ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+        ('BACKGROUND', (0, 1), (-1, -1), colors.HexColor('#F5F3FF')),
+        ('TEXTCOLOR', (0, 1), (-1, -1), colors.HexColor('#334155')),
+        ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
+        ('FONTSIZE', (0, 1), (-1, -1), 9),
+        ('GRID', (0, 0), (-1, -1), 1, colors.HexColor('#E2E8F0')),
+        ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor('#F5F3FF')])
+    ]))
+    story.append(dept_table)
+    story.append(Spacer(1, 0.4*inch))
+    
+    # Hospital-wise Summary
     hospital_title = Paragraph("Hospital-wise Summary", styles['Heading2'])
     story.append(hospital_title)
     story.append(Spacer(1, 0.2*inch))

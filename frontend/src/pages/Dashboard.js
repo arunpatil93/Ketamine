@@ -12,6 +12,36 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
+// Helper function to get current time in 12-hour format
+const getCurrentTime12Hour = () => {
+  const now = new Date();
+  let hours = now.getHours();
+  const minutes = now.getMinutes().toString().padStart(2, '0');
+  const ampm = hours >= 12 ? 'PM' : 'AM';
+  hours = hours % 12;
+  hours = hours ? hours : 12; // 0 should be 12
+  return { hours: hours.toString(), minutes, ampm };
+};
+
+// Convert 12-hour to 24-hour format for backend
+const to24Hour = (hours, minutes, ampm) => {
+  let h = parseInt(hours);
+  if (ampm === 'PM' && h !== 12) h += 12;
+  if (ampm === 'AM' && h === 12) h = 0;
+  return `${h.toString().padStart(2, '0')}:${minutes}`;
+};
+
+// Convert 24-hour to 12-hour format for display
+const to12Hour = (time24) => {
+  if (!time24) return { hours: '12', minutes: '00', ampm: 'AM' };
+  const [h, m] = time24.split(':');
+  let hours = parseInt(h);
+  const ampm = hours >= 12 ? 'PM' : 'AM';
+  hours = hours % 12;
+  hours = hours ? hours : 12;
+  return { hours: hours.toString(), minutes: m || '00', ampm };
+};
+
 const getCurrencySymbol = (currency) => {
   const symbols = {
     INR: '₹',
@@ -41,14 +71,23 @@ const Dashboard = () => {
   const [hospitalSuggestions, setHospitalSuggestions] = useState([]);
   const [showHospitalDropdown, setShowHospitalDropdown] = useState(false);
   const hospitalInputRef = useRef(null);
+  
+  // Time state with AM/PM
+  const currentTime = getCurrentTime12Hour();
+  const [timeInHours, setTimeInHours] = useState(currentTime.hours);
+  const [timeInMinutes, setTimeInMinutes] = useState(currentTime.minutes);
+  const [timeInAmPm, setTimeInAmPm] = useState(currentTime.ampm);
+  const [timeOutHours, setTimeOutHours] = useState(currentTime.hours);
+  const [timeOutMinutes, setTimeOutMinutes] = useState(currentTime.minutes);
+  const [timeOutAmPm, setTimeOutAmPm] = useState(currentTime.ampm);
+  
   const [formData, setFormData] = useState({
     hospital_name: '',
+    department: 'General Surgery',
     patient_name: '',
     patient_age: '',
     patient_gender: 'Male',
     date: new Date().toISOString().split('T')[0],
-    time_in: '',
-    time_out: '',
     procedure: '',
     anaesthesia_given: '',
     asa_grade: 'ASA I',
@@ -99,14 +138,22 @@ const Dashboard = () => {
   };
 
   const handleOpenDialog = () => {
+    // Auto-detect current time
+    const currentTime = getCurrentTime12Hour();
+    setTimeInHours(currentTime.hours);
+    setTimeInMinutes(currentTime.minutes);
+    setTimeInAmPm(currentTime.ampm);
+    setTimeOutHours(currentTime.hours);
+    setTimeOutMinutes(currentTime.minutes);
+    setTimeOutAmPm(currentTime.ampm);
+    
     setFormData({
       hospital_name: '',
+      department: 'General Surgery',
       patient_name: '',
       patient_age: '',
       patient_gender: 'Male',
       date: new Date().toISOString().split('T')[0],
-      time_in: '',
-      time_out: '',
       procedure: '',
       anaesthesia_given: '',
       asa_grade: 'ASA I',
@@ -136,14 +183,15 @@ const Dashboard = () => {
 
     const payload = {
       hospital_name: formData.hospital_name,
+      department: formData.department,
       patient: {
         name: formData.patient_name,
         age: parseInt(formData.patient_age),
         gender: formData.patient_gender,
       },
       date: formData.date,
-      time_in: formData.time_in,
-      time_out: formData.time_out,
+      time_in: to24Hour(timeInHours, timeInMinutes, timeInAmPm),
+      time_out: to24Hour(timeOutHours, timeOutMinutes, timeOutAmPm),
       procedure: formData.procedure,
       anaesthesia_given: formData.anaesthesia_given,
       asa_grade: formData.asa_grade,
@@ -365,6 +413,23 @@ const Dashboard = () => {
                   )}
                 </div>
                 <div>
+                  <Label htmlFor="department" className="text-blue-900 font-medium">Department *</Label>
+                  <Select
+                    value={formData.department}
+                    onValueChange={(value) => setFormData({ ...formData, department: value })}
+                  >
+                    <SelectTrigger className="mt-1 border-blue-200" data-testid="department-select">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="General Surgery">General Surgery</SelectItem>
+                      <SelectItem value="Obstetrics and Gynaecology">Obstetrics and Gynaecology</SelectItem>
+                      <SelectItem value="Orthopedic">Orthopedic</SelectItem>
+                      <SelectItem value="Urology">Urology</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
                   <Label htmlFor="date" className="text-blue-900 font-medium">Date *</Label>
                   <Input
                     id="date"
@@ -378,27 +443,73 @@ const Dashboard = () => {
                 </div>
                 <div>
                   <Label htmlFor="time_in" className="text-blue-900 font-medium">Time In *</Label>
-                  <Input
-                    id="time_in"
-                    type="time"
-                    value={formData.time_in}
-                    onChange={(e) => setFormData({ ...formData, time_in: e.target.value })}
-                    required
-                    className="mt-1 border-blue-200 focus:ring-blue-500"
-                    data-testid="time-in-input"
-                  />
+                  <div className="flex gap-2 mt-1">
+                    <Select value={timeInHours} onValueChange={setTimeInHours}>
+                      <SelectTrigger className="w-20 border-blue-200" data-testid="time-in-hours">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {[...Array(12)].map((_, i) => (
+                          <SelectItem key={i+1} value={(i+1).toString()}>{(i+1).toString().padStart(2, '0')}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <span className="flex items-center text-blue-900 font-bold">:</span>
+                    <Select value={timeInMinutes} onValueChange={setTimeInMinutes}>
+                      <SelectTrigger className="w-20 border-blue-200" data-testid="time-in-minutes">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {['00', '05', '10', '15', '20', '25', '30', '35', '40', '45', '50', '55'].map((m) => (
+                          <SelectItem key={m} value={m}>{m}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <Select value={timeInAmPm} onValueChange={setTimeInAmPm}>
+                      <SelectTrigger className="w-20 border-blue-200 font-semibold" data-testid="time-in-ampm">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="AM">AM</SelectItem>
+                        <SelectItem value="PM">PM</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
                 </div>
                 <div>
                   <Label htmlFor="time_out" className="text-blue-900 font-medium">Time Out *</Label>
-                  <Input
-                    id="time_out"
-                    type="time"
-                    value={formData.time_out}
-                    onChange={(e) => setFormData({ ...formData, time_out: e.target.value })}
-                    required
-                    className="mt-1 border-blue-200 focus:ring-blue-500"
-                    data-testid="time-out-input"
-                  />
+                  <div className="flex gap-2 mt-1">
+                    <Select value={timeOutHours} onValueChange={setTimeOutHours}>
+                      <SelectTrigger className="w-20 border-blue-200" data-testid="time-out-hours">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {[...Array(12)].map((_, i) => (
+                          <SelectItem key={i+1} value={(i+1).toString()}>{(i+1).toString().padStart(2, '0')}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <span className="flex items-center text-blue-900 font-bold">:</span>
+                    <Select value={timeOutMinutes} onValueChange={setTimeOutMinutes}>
+                      <SelectTrigger className="w-20 border-blue-200" data-testid="time-out-minutes">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {['00', '05', '10', '15', '20', '25', '30', '35', '40', '45', '50', '55'].map((m) => (
+                          <SelectItem key={m} value={m}>{m}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <Select value={timeOutAmPm} onValueChange={setTimeOutAmPm}>
+                      <SelectTrigger className="w-20 border-blue-200 font-semibold" data-testid="time-out-ampm">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="AM">AM</SelectItem>
+                        <SelectItem value="PM">PM</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
                 </div>
               </div>
             </div>

@@ -25,6 +25,7 @@ const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
 const CHART_COLORS = ['#93C5FD', '#86EFAC', '#FCD34D', '#FDA4AF', '#C4B5FD', '#7DD3FC'];
+const DEPT_COLORS = ['#8B5CF6', '#EC4899', '#F97316', '#10B981'];
 
 const Reports = () => {
   const [reportData, setReportData] = useState(null);
@@ -98,6 +99,10 @@ const Reports = () => {
 
   const hospitalBarData = reportData?.hospitals || [];
   const hospitalPieData = reportData?.hospitals.map((h) => ({ name: h.name, value: h.cases })) || [];
+  
+  // Department data
+  const departmentBarData = reportData?.departments || [];
+  const departmentPieData = reportData?.departments?.map((d) => ({ name: d.name, value: d.cases })) || [];
 
   const procedureData = {};
   reportData?.records?.forEach((record) => {
@@ -234,6 +239,38 @@ const Reports = () => {
         </CardContent>
       </Card>
 
+      {/* Department-wise Analysis */}
+      <Card className="border-purple-200 shadow-xl bg-white/95 backdrop-blur" data-testid="department-bar-chart-card">
+        <CardHeader className="border-b border-purple-100 bg-gradient-to-r from-violet-50 to-purple-50">
+          <CardTitle className="text-xl font-semibold text-violet-900" style={{ fontFamily: 'Plus Jakarta Sans' }}>
+            Department-wise Cases & Charges
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="p-6">
+          {departmentBarData.length === 0 ? (
+            <div className="text-center py-12 text-slate-500">No data available</div>
+          ) : (
+            <ResponsiveContainer width="100%" height={350}>
+              <BarChart data={departmentBarData}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                <XAxis dataKey="name" stroke="#64748B" style={{ fontSize: '11px' }} />
+                <YAxis stroke="#64748B" style={{ fontSize: '12px' }} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: '#fff',
+                    border: '1px solid #E2E8F0',
+                    borderRadius: '8px',
+                  }}
+                />
+                <Legend />
+                <Bar dataKey="cases" fill="#8B5CF6" name="Cases" radius={[8, 8, 0, 0]} />
+                <Bar dataKey="charges" fill="#EC4899" name="Charges" radius={[8, 8, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          )}
+        </CardContent>
+      </Card>
+
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card className="border-purple-200 shadow-xl bg-white/95 backdrop-blur" data-testid="hospital-pie-chart-card">
           <CardHeader className="border-b border-purple-100 bg-gradient-to-r from-blue-50 to-cyan-50">
@@ -297,6 +334,88 @@ const Reports = () => {
                   <Tooltip />
                 </PieChart>
               </ResponsiveContainer>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Department Pie Chart and Summary */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <Card className="border-purple-200 shadow-xl bg-white/95 backdrop-blur" data-testid="department-pie-chart-card">
+          <CardHeader className="border-b border-purple-100 bg-gradient-to-r from-violet-50 to-purple-50">
+            <CardTitle className="text-xl font-semibold text-violet-900" style={{ fontFamily: 'Plus Jakarta Sans' }}>
+              Cases Distribution by Department
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-6">
+            {departmentPieData.length === 0 ? (
+              <div className="text-center py-12 text-slate-500">No data available</div>
+            ) : (
+              <ResponsiveContainer width="100%" height={300}>
+                <PieChart>
+                  <Pie
+                    data={departmentPieData}
+                    cx="50%"
+                    cy="50%"
+                    labelLine={false}
+                    label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
+                    outerRadius={100}
+                    fill="#8884d8"
+                    dataKey="value"
+                  >
+                    {departmentPieData.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={DEPT_COLORS[index % DEPT_COLORS.length]} />
+                    ))}
+                  </Pie>
+                  <Tooltip />
+                </PieChart>
+              </ResponsiveContainer>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card className="border-purple-200 shadow-xl bg-white/95 backdrop-blur" data-testid="department-summary-table-card">
+          <CardHeader className="border-b border-purple-100 bg-gradient-to-r from-violet-50 to-purple-50">
+            <CardTitle className="text-xl font-semibold text-violet-900" style={{ fontFamily: 'Plus Jakarta Sans' }}>
+              Department-wise Summary
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-0">
+            {departmentBarData.length === 0 ? (
+              <div className="p-8 text-center text-slate-500">No data available</div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead>
+                    <tr className="bg-gradient-to-r from-violet-500 to-purple-500 text-white">
+                      <th className="text-left py-3 px-4 text-xs font-medium uppercase tracking-wider">
+                        Department
+                      </th>
+                      <th className="text-left py-3 px-4 text-xs font-medium uppercase tracking-wider">
+                        Cases
+                      </th>
+                      <th className="text-left py-3 px-4 text-xs font-medium uppercase tracking-wider">
+                        Charges
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {departmentBarData.map((dept, index) => (
+                      <tr
+                        key={index}
+                        className="border-b border-slate-100 table-row-hover"
+                        data-testid={`department-row-${index}`}
+                      >
+                        <td className="py-3 px-4 text-slate-700 font-medium">{dept.name}</td>
+                        <td className="py-3 px-4 text-slate-700">{dept.cases}</td>
+                        <td className="py-3 px-4 text-slate-700">
+                          ₹{dept.charges.toLocaleString('en-IN', { maximumFractionDigits: 0 })}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             )}
           </CardContent>
         </Card>
