@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import { toast } from 'sonner';
-import { Plus, Search, Edit2, Trash2 } from 'lucide-react';
+import { Plus, Search, Edit2, Trash2, Camera, Upload, Loader2 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -69,6 +69,9 @@ const Records = () => {
   const [hospitalSuggestions, setHospitalSuggestions] = useState([]);
   const [showHospitalDropdown, setShowHospitalDropdown] = useState(false);
   const hospitalInputRef = useRef(null);
+  const fileInputRef = useRef(null);
+  const cameraInputRef = useRef(null);
+  const [isExtracting, setIsExtracting] = useState(false);
   
   // Time state with AM/PM
   const currentTime = getCurrentTime12Hour();
@@ -93,6 +96,81 @@ const Records = () => {
     currency: 'INR',
     remark: '',
   });
+
+  // OCR Image Processing
+  const handleImageCapture = async (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      toast.error('Please select an image file');
+      return;
+    }
+
+    setIsExtracting(true);
+    toast.info('Analyzing image... Please wait');
+
+    try {
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        const base64Image = e.target.result;
+        
+        try {
+          const response = await axios.post(`${API}/ocr/extract`, {
+            image_base64: base64Image
+          });
+
+          if (response.data.success && response.data.extracted_data) {
+            const data = response.data.extracted_data;
+            
+            setFormData(prev => ({
+              ...prev,
+              hospital_name: data.hospital_name || prev.hospital_name,
+              department: data.department || prev.department,
+              patient_name: data.patient_name || prev.patient_name,
+              patient_age: data.patient_age ? data.patient_age.toString() : prev.patient_age,
+              patient_gender: data.patient_gender || prev.patient_gender,
+              date: data.date || prev.date,
+              procedure: data.procedure || prev.procedure,
+              anaesthesia_given: data.anaesthesia_given || prev.anaesthesia_given,
+              asa_grade: data.asa_grade || prev.asa_grade,
+              charges: data.charges ? data.charges.toString() : prev.charges,
+              remark: data.remark || prev.remark,
+            }));
+
+            if (data.time_in) {
+              const timeIn = to12Hour(data.time_in);
+              setTimeInHours(timeIn.hours);
+              setTimeInMinutes(timeIn.minutes);
+              setTimeInAmPm(timeIn.ampm);
+            }
+            if (data.time_out) {
+              const timeOut = to12Hour(data.time_out);
+              setTimeOutHours(timeOut.hours);
+              setTimeOutMinutes(timeOut.minutes);
+              setTimeOutAmPm(timeOut.ampm);
+            }
+
+            toast.success('Data extracted successfully! Please verify and complete missing fields.');
+          } else {
+            toast.warning('Could not extract data from image. Please fill manually.');
+          }
+        } catch (error) {
+          console.error('OCR Error:', error);
+          toast.error('Failed to process image. Please try again or fill manually.');
+        } finally {
+          setIsExtracting(false);
+        }
+      };
+      reader.readAsDataURL(file);
+    } catch (error) {
+      console.error('File read error:', error);
+      toast.error('Failed to read image file');
+      setIsExtracting(false);
+    }
+    
+    event.target.value = '';
+  };
 
   useEffect(() => {
     fetchRecords();
@@ -418,7 +496,70 @@ const Records = () => {
               </div>
             </div>
           </DialogHeader>
-          <form onSubmit={handleSubmit} className="space-y-6 mt-4">
+
+          {/* Camera/Upload Section */}
+          <div className="bg-gradient-to-r from-indigo-50 to-violet-50 p-4 rounded-xl border border-indigo-200 mb-4">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="flex items-center gap-2">
+                <Camera className="w-5 h-5 text-indigo-600" />
+                <span className="text-indigo-900 font-medium">Auto-fill from Image</span>
+              </div>
+              <div className="flex gap-3">
+                <input
+                  type="file"
+                  ref={cameraInputRef}
+                  accept="image/*"
+                  capture="environment"
+                  onChange={handleImageCapture}
+                  className="hidden"
+                />
+                <input
+                  type="file"
+                  ref={fileInputRef}
+                  accept="image/*"
+                  onChange={handleImageCapture}
+                  className="hidden"
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => cameraInputRef.current?.click()}
+                  disabled={isExtracting}
+                  className="border-indigo-300 text-indigo-700 hover:bg-indigo-100"
+                  data-testid="camera-capture-btn"
+                >
+                  {isExtracting ? (
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  ) : (
+                    <Camera className="w-4 h-4 mr-2" />
+                  )}
+                  Take Photo
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={isExtracting}
+                  className="border-indigo-300 text-indigo-700 hover:bg-indigo-100"
+                  data-testid="gallery-upload-btn"
+                >
+                  {isExtracting ? (
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  ) : (
+                    <Upload className="w-4 h-4 mr-2" />
+                  )}
+                  Upload Image
+                </Button>
+              </div>
+            </div>
+            {isExtracting && (
+              <p className="text-sm text-indigo-600 mt-2 text-center">
+                Analyzing image with AI... This may take a few seconds
+              </p>
+            )}
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-6">
             {formLayout === 'columnar' ? (
               /* Columnar Layout */
               <>

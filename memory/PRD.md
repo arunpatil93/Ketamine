@@ -8,6 +8,7 @@ Build a full-stack application called "Anaesthesia Flow" for managing anaesthesi
 - Dashboard with key statistics and recent cases
 - Monthly reports with analytics and PDF export
 - Auto-incrementing serial numbers based on procedure date
+- AI-powered image scanning to auto-fill forms
 
 ## Tech Stack
 - **Frontend:** React, Tailwind CSS, Shadcn UI, Recharts
@@ -15,6 +16,7 @@ Build a full-stack application called "Anaesthesia Flow" for managing anaesthesi
 - **Database:** MongoDB
 - **PDF Generation:** reportlab library
 - **Timezone Handling:** pytz library
+- **AI/OCR:** OpenAI GPT Vision via Emergent Integrations
 
 ## Core Features Implemented
 
@@ -31,13 +33,24 @@ Build a full-stack application called "Anaesthesia Flow" for managing anaesthesi
 - **Department field** (General Surgery, Obstetrics and Gynaecology, Orthopedic, Urology)
 - **Time with AM/PM format** - Auto-detects current time from device
 
+### AI-Powered Auto-Fill (NEW)
+- **Take Photo** - Opens camera to capture document
+- **Upload Image** - Select image from gallery/files
+- Uses OpenAI GPT Vision to extract:
+  - Patient name, age, gender
+  - Hospital name, department
+  - Procedure, anaesthesia given
+  - Date, time, charges
+- Works with printed and handwritten documents
+- Auto-fills form fields with extracted data
+
 ### Dashboard
 - Total Records count
 - Total Charges sum
 - This Month Cases count
 - This Month Charges sum
 - Recent Records table
-- **Add New Record button** with full form dialog
+- **Add New Record button** with full form dialog + image scanning
 
 ### Reports
 - Monthly report generation
@@ -65,6 +78,7 @@ Build a full-stack application called "Anaesthesia Flow" for managing anaesthesi
 - `DELETE /api/records/{id}` - Delete record
 - `GET /api/hospitals` - Get unique hospital names for auto-suggest
 - `POST /api/records/recalculate-serial-numbers` - Recalculate all serial numbers
+- `POST /api/ocr/extract` - Extract data from image using AI Vision
 - `GET /api/reports/monthly` - Get monthly report data (includes department stats)
 - `GET /api/reports/export-pdf` - Export report as PDF (includes department summary)
 
@@ -105,6 +119,7 @@ records: {
 5. ✅ Added Department field (General Surgery, Obstetrics and Gynaecology, Orthopedic, Urology)
 6. ✅ Added Department-wise reports with charts and tables
 7. ✅ Updated PDF export to include Department-wise summary
+8. ✅ **AI-Powered Image Scanning** - Auto-fill forms from camera/gallery images
 
 ## Future/Backlog Tasks
 1. **P0:** Android App (Requires Mobile Agent + paid subscription)
@@ -120,3 +135,8 @@ records: {
 ## Support Contact
 - **Email:** support@emergent.sh
 - **Discord:** https://discord.gg/VzKfwCXC4A
+
+## AI Integration Details
+- **Service:** OpenAI GPT Vision (gpt-5.2)
+- **Key:** Emergent Universal Key (EMERGENT_LLM_KEY)
+- **Features:** OCR for printed/handwritten text, structured data extraction

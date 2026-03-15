@@ -1,10 +1,13 @@
-from fastapi import FastAPI, APIRouter, HTTPException, Response
+from fastapi import FastAPI, APIRouter, HTTPException, Response, UploadFile, File
 from fastapi.responses import StreamingResponse
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
+import base64
+import json
+import re
 from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict
 from typing import List, Optional
@@ -18,6 +21,7 @@ from reportlab.lib import colors
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer
 from reportlab.lib.units import inch
+from emergentintegrations.llm.chat import LlmChat, UserMessage, ImageContent
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env', override=False)
@@ -232,6 +236,103 @@ async def get_hospitals():
     result = await db.records.aggregate(pipeline).to_list(1000)
     hospitals = [doc["_id"] for doc in result if doc["_id"]]
     return {"hospitals": hospitals}
+
+
+class OCRRequest(BaseModel):
+    image_base64: str
+
+
+@api_router.post("/ocr/extract")
+async def extract_from_image(request: OCRRequest):
+    """Extract patient details from image using AI Vision"""
+    try:
+        api_key = os.environ.get('EMERGENT_LLM_KEY')
+        if not api_key:
+            raise HTTPException(status_code=500, detail="AI service not configured")
+        
+        # Clean base64 string (remove data URL prefix if present)
+        image_data = request.image_base64
+        if ',' in image_data:
+            image_data = image_data.split(',')[1]
+        
+        # Initialize LLM Chat with vision capability
+        chat = LlmChat(
+            api_key=api_key,
+            session_id=f"ocr-{uuid.uuid4()}",
+            system_message="""You are an expert medical document reader. Extract patient and medical details from images.
+            
+Your task is to analyze the image and extract any available information. Return ONLY a JSON object with these fields (use null for missing data):
+
+{
+    "patient_name": "string or null",
+    "patient_age": "number or null",
+    "patient_gender": "Male/Female/Other or null",
+    "hospital_name": "string or null",
+    "department": "General Surgery/Obstetrics and Gynaecology/Orthopedic/Urology or null",
+    "procedure": "string or null",
+    "anaesthesia_given": "string or null",
+    "date": "YYYY-MM-DD format or null",
+    "time_in": "HH:MM format or null",
+    "time_out": "HH:MM format or null",
+    "asa_grade": "ASA I/ASA II/ASA III/ASA IV/ASA V/ASA VI or null",
+    "charges": "number or null",
+    "remark": "string or null"
+}
+
+Important:
+- Extract ONLY what you can clearly read from the image
+- For handwritten text, try your best to interpret it
+- If a field is not visible or unclear, use null
+- For department, match to one of the 4 options if possible
+- Return ONLY the JSON object, no other text"""
+        ).with_model("openai", "gpt-5.2")
+        
+        # Create image content
+        image_content = ImageContent(image_base64=image_data)
+        
+        # Send message with image
+        user_message = UserMessage(
+            text="Please extract all available patient and medical information from this image. Return the data as JSON.",
+            file_contents=[image_content]
+        )
+        
+        response = await chat.send_message(user_message)
+        
+        # Parse the JSON response
+        try:
+            # Try to extract JSON from response
+            json_match = re.search(r'\{[^{}]*\}', response, re.DOTALL)
+            if json_match:
+                extracted_data = json.loads(json_match.group())
+            else:
+                extracted_data = json.loads(response)
+        except json.JSONDecodeError:
+            # If parsing fails, return empty structure
+            extracted_data = {
+                "patient_name": None,
+                "patient_age": None,
+                "patient_gender": None,
+                "hospital_name": None,
+                "department": None,
+                "procedure": None,
+                "anaesthesia_given": None,
+                "date": None,
+                "time_in": None,
+                "time_out": None,
+                "asa_grade": None,
+                "charges": None,
+                "remark": None
+            }
+        
+        return {
+            "success": True,
+            "extracted_data": extracted_data,
+            "raw_response": response
+        }
+        
+    except Exception as e:
+        logging.error(f"OCR extraction error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to process image: {str(e)}")
 
 
 @api_router.get("/reports/monthly")
