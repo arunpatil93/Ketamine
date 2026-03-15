@@ -219,6 +219,18 @@ async def recalculate_serial_numbers_endpoint():
         "total_records": total
     }
 
+@api_router.get("/hospitals")
+async def get_hospitals():
+    """Get unique hospital names for auto-suggest"""
+    pipeline = [
+        {"$group": {"_id": "$hospital_name"}},
+        {"$sort": {"_id": 1}}
+    ]
+    result = await db.records.aggregate(pipeline).to_list(1000)
+    hospitals = [doc["_id"] for doc in result if doc["_id"]]
+    return {"hospitals": hospitals}
+
+
 @api_router.get("/reports/monthly")
 async def get_monthly_report(year: int, month: int):
     start_date = f"{year}-{month:02d}-01"

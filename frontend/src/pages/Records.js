@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import { toast } from 'sonner';
 import { Plus, Search, Edit2, Trash2 } from 'lucide-react';
@@ -36,6 +36,9 @@ const Records = () => {
   const [showDialog, setShowDialog] = useState(false);
   const [editingRecord, setEditingRecord] = useState(null);
   const [formLayout, setFormLayout] = useState('columnar'); // 'columnar' or 'tabular'
+  const [hospitalSuggestions, setHospitalSuggestions] = useState([]);
+  const [showHospitalDropdown, setShowHospitalDropdown] = useState(false);
+  const hospitalInputRef = useRef(null);
   const [formData, setFormData] = useState({
     hospital_name: '',
     patient_name: '',
@@ -54,7 +57,26 @@ const Records = () => {
 
   useEffect(() => {
     fetchRecords();
+    fetchHospitals();
   }, []);
+
+  const fetchHospitals = async () => {
+    try {
+      const response = await axios.get(`${API}/hospitals`);
+      setHospitalSuggestions(response.data.hospitals || []);
+    } catch (error) {
+      console.error('Error fetching hospitals:', error);
+    }
+  };
+
+  const handleHospitalSelect = (hospital) => {
+    setFormData({ ...formData, hospital_name: hospital });
+    setShowHospitalDropdown(false);
+  };
+
+  const filteredHospitals = hospitalSuggestions.filter(h =>
+    h.toLowerCase().includes(formData.hospital_name.toLowerCase())
+  );
 
   useEffect(() => {
     const filtered = records.filter(
@@ -120,6 +142,7 @@ const Records = () => {
   const handleCloseDialog = () => {
     setShowDialog(false);
     setEditingRecord(null);
+    setShowHospitalDropdown(false);
   };
 
   const handleSubmit = async (e) => {
@@ -152,6 +175,7 @@ const Records = () => {
         toast.success('Record created successfully');
       }
       fetchRecords();
+      fetchHospitals();
       handleCloseDialog();
     } catch (error) {
       toast.error(error.response?.data?.detail || 'Error saving record');
@@ -342,16 +366,38 @@ const Records = () => {
                 Hospital, Date & Time Information
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
+                <div className="relative">
                   <Label htmlFor="hospital_name" className="text-blue-900 font-medium">Hospital Name *</Label>
                   <Input
                     id="hospital_name"
+                    ref={hospitalInputRef}
                     value={formData.hospital_name}
-                    onChange={(e) => setFormData({ ...formData, hospital_name: e.target.value })}
+                    onChange={(e) => {
+                      setFormData({ ...formData, hospital_name: e.target.value });
+                      setShowHospitalDropdown(true);
+                    }}
+                    onFocus={() => setShowHospitalDropdown(true)}
+                    onBlur={() => setTimeout(() => setShowHospitalDropdown(false), 200)}
                     required
+                    autoComplete="off"
                     className="mt-1 border-blue-200 focus:ring-blue-500"
                     data-testid="hospital-name-input"
+                    placeholder="Type to search or add new..."
                   />
+                  {showHospitalDropdown && filteredHospitals.length > 0 && (
+                    <div className="absolute z-50 w-full mt-1 bg-white border border-blue-200 rounded-md shadow-lg max-h-48 overflow-y-auto">
+                      {filteredHospitals.map((hospital, index) => (
+                        <div
+                          key={index}
+                          className="px-4 py-2 hover:bg-blue-50 cursor-pointer text-slate-700"
+                          onMouseDown={() => handleHospitalSelect(hospital)}
+                          data-testid={`hospital-suggestion-${index}`}
+                        >
+                          {hospital}
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
                 <div>
                   <Label htmlFor="date" className="text-blue-900 font-medium">Date *</Label>
@@ -567,15 +613,35 @@ const Records = () => {
                   <tbody>
                     <tr className="border-b border-purple-200">
                       <td className="py-3 px-4 font-semibold text-purple-900 w-1/3">Hospital Name *</td>
-                      <td className="py-3 px-4">
+                      <td className="py-3 px-4 relative">
                         <Input
                           id="hospital_name_tab"
                           value={formData.hospital_name}
-                          onChange={(e) => setFormData({ ...formData, hospital_name: e.target.value })}
+                          onChange={(e) => {
+                            setFormData({ ...formData, hospital_name: e.target.value });
+                            setShowHospitalDropdown(true);
+                          }}
+                          onFocus={() => setShowHospitalDropdown(true)}
+                          onBlur={() => setTimeout(() => setShowHospitalDropdown(false), 200)}
                           required
+                          autoComplete="off"
                           className="border-purple-200"
                           data-testid="hospital-name-input"
+                          placeholder="Type to search or add new..."
                         />
+                        {showHospitalDropdown && filteredHospitals.length > 0 && (
+                          <div className="absolute z-50 w-full mt-1 bg-white border border-purple-200 rounded-md shadow-lg max-h-48 overflow-y-auto">
+                            {filteredHospitals.map((hospital, index) => (
+                              <div
+                                key={index}
+                                className="px-4 py-2 hover:bg-purple-50 cursor-pointer text-slate-700"
+                                onMouseDown={() => handleHospitalSelect(hospital)}
+                              >
+                                {hospital}
+                              </div>
+                            ))}
+                          </div>
+                        )}
                       </td>
                     </tr>
                     <tr className="border-b border-purple-200">

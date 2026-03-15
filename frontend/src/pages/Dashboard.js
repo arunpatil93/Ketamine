@@ -1,7 +1,13 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
-import { Activity, FileText, DollarSign, TrendingUp } from 'lucide-react';
+import { toast } from 'sonner';
+import { Activity, FileText, DollarSign, TrendingUp, Plus } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '../components/ui/dialog';
+import { Label } from '../components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
@@ -31,10 +37,39 @@ const Dashboard = () => {
   });
   const [recentRecords, setRecentRecords] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [showDialog, setShowDialog] = useState(false);
+  const [hospitalSuggestions, setHospitalSuggestions] = useState([]);
+  const [showHospitalDropdown, setShowHospitalDropdown] = useState(false);
+  const hospitalInputRef = useRef(null);
+  const [formData, setFormData] = useState({
+    hospital_name: '',
+    patient_name: '',
+    patient_age: '',
+    patient_gender: 'Male',
+    date: new Date().toISOString().split('T')[0],
+    time_in: '',
+    time_out: '',
+    procedure: '',
+    anaesthesia_given: '',
+    asa_grade: 'ASA I',
+    charges: '',
+    currency: 'INR',
+    remark: '',
+  });
 
   useEffect(() => {
     fetchDashboardData();
+    fetchHospitals();
   }, []);
+
+  const fetchHospitals = async () => {
+    try {
+      const response = await axios.get(`${API}/hospitals`);
+      setHospitalSuggestions(response.data.hospitals || []);
+    } catch (error) {
+      console.error('Error fetching hospitals:', error);
+    }
+  };
 
   const fetchDashboardData = async () => {
     try {
@@ -60,6 +95,71 @@ const Dashboard = () => {
     } catch (error) {
       console.error('Error fetching dashboard data:', error);
       setLoading(false);
+    }
+  };
+
+  const handleOpenDialog = () => {
+    setFormData({
+      hospital_name: '',
+      patient_name: '',
+      patient_age: '',
+      patient_gender: 'Male',
+      date: new Date().toISOString().split('T')[0],
+      time_in: '',
+      time_out: '',
+      procedure: '',
+      anaesthesia_given: '',
+      asa_grade: 'ASA I',
+      charges: '',
+      currency: 'INR',
+      remark: '',
+    });
+    setShowDialog(true);
+  };
+
+  const handleCloseDialog = () => {
+    setShowDialog(false);
+    setShowHospitalDropdown(false);
+  };
+
+  const handleHospitalSelect = (hospital) => {
+    setFormData({ ...formData, hospital_name: hospital });
+    setShowHospitalDropdown(false);
+  };
+
+  const filteredHospitals = hospitalSuggestions.filter(h =>
+    h.toLowerCase().includes(formData.hospital_name.toLowerCase())
+  );
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    const payload = {
+      hospital_name: formData.hospital_name,
+      patient: {
+        name: formData.patient_name,
+        age: parseInt(formData.patient_age),
+        gender: formData.patient_gender,
+      },
+      date: formData.date,
+      time_in: formData.time_in,
+      time_out: formData.time_out,
+      procedure: formData.procedure,
+      anaesthesia_given: formData.anaesthesia_given,
+      asa_grade: formData.asa_grade,
+      charges: parseFloat(formData.charges),
+      currency: formData.currency,
+      remark: formData.remark,
+    };
+
+    try {
+      await axios.post(`${API}/records`, payload);
+      toast.success('Record created successfully');
+      fetchDashboardData();
+      fetchHospitals();
+      handleCloseDialog();
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Error saving record');
     }
   };
 
@@ -104,11 +204,21 @@ const Dashboard = () => {
 
   return (
     <div className="space-y-8" data-testid="dashboard-page">
-      <div>
-        <h1 className="text-4xl font-bold text-white mb-2" style={{ fontFamily: 'Plus Jakarta Sans' }}>
-          Dashboard
-        </h1>
-        <p className="text-purple-100">Welcome back! Here's an overview of your anaesthesia records.</p>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 className="text-4xl font-bold text-white mb-2" style={{ fontFamily: 'Plus Jakarta Sans' }}>
+            Dashboard
+          </h1>
+          <p className="text-purple-100">Welcome back! Here's an overview of your anaesthesia records.</p>
+        </div>
+        <Button
+          onClick={handleOpenDialog}
+          className="bg-gradient-to-r from-pink-500 to-orange-400 hover:from-pink-600 hover:to-orange-500 text-white btn-primary shadow-lg"
+          data-testid="add-record-button"
+        >
+          <Plus className="w-5 h-5 mr-2" />
+          Add New Record
+        </Button>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -201,6 +311,282 @@ const Dashboard = () => {
           )}
         </CardContent>
       </Card>
+
+      {/* Add Record Dialog */}
+      <Dialog open={showDialog} onOpenChange={setShowDialog}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto bg-white" data-testid="record-dialog">
+          <DialogHeader>
+            <DialogTitle className="text-3xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent" style={{ fontFamily: 'Plus Jakarta Sans' }}>
+              Add New Patient Record
+            </DialogTitle>
+            <DialogDescription className="text-slate-600">
+              Fill in the patient and procedure details below
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleSubmit} className="space-y-6 mt-4">
+            {/* Hospital & Date Section */}
+            <div className="bg-gradient-to-r from-blue-50 to-cyan-50 p-6 rounded-xl border border-blue-200">
+              <h3 className="text-lg font-semibold text-blue-900 mb-4 flex items-center gap-2">
+                <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                Hospital, Date & Time Information
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="relative">
+                  <Label htmlFor="hospital_name" className="text-blue-900 font-medium">Hospital Name *</Label>
+                  <Input
+                    id="hospital_name"
+                    ref={hospitalInputRef}
+                    value={formData.hospital_name}
+                    onChange={(e) => {
+                      setFormData({ ...formData, hospital_name: e.target.value });
+                      setShowHospitalDropdown(true);
+                    }}
+                    onFocus={() => setShowHospitalDropdown(true)}
+                    onBlur={() => setTimeout(() => setShowHospitalDropdown(false), 200)}
+                    required
+                    autoComplete="off"
+                    className="mt-1 border-blue-200 focus:ring-blue-500"
+                    data-testid="hospital-name-input"
+                    placeholder="Type to search or add new..."
+                  />
+                  {showHospitalDropdown && filteredHospitals.length > 0 && (
+                    <div className="absolute z-50 w-full mt-1 bg-white border border-blue-200 rounded-md shadow-lg max-h-48 overflow-y-auto">
+                      {filteredHospitals.map((hospital, index) => (
+                        <div
+                          key={index}
+                          className="px-4 py-2 hover:bg-blue-50 cursor-pointer text-slate-700"
+                          onMouseDown={() => handleHospitalSelect(hospital)}
+                          data-testid={`hospital-suggestion-${index}`}
+                        >
+                          {hospital}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                <div>
+                  <Label htmlFor="date" className="text-blue-900 font-medium">Date *</Label>
+                  <Input
+                    id="date"
+                    type="date"
+                    value={formData.date}
+                    onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+                    required
+                    className="mt-1 border-blue-200 focus:ring-blue-500"
+                    data-testid="date-input"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="time_in" className="text-blue-900 font-medium">Time In *</Label>
+                  <Input
+                    id="time_in"
+                    type="time"
+                    value={formData.time_in}
+                    onChange={(e) => setFormData({ ...formData, time_in: e.target.value })}
+                    required
+                    className="mt-1 border-blue-200 focus:ring-blue-500"
+                    data-testid="time-in-input"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="time_out" className="text-blue-900 font-medium">Time Out *</Label>
+                  <Input
+                    id="time_out"
+                    type="time"
+                    value={formData.time_out}
+                    onChange={(e) => setFormData({ ...formData, time_out: e.target.value })}
+                    required
+                    className="mt-1 border-blue-200 focus:ring-blue-500"
+                    data-testid="time-out-input"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Patient Details Section */}
+            <div className="bg-gradient-to-r from-purple-50 to-pink-50 p-6 rounded-xl border border-purple-200">
+              <h3 className="text-lg font-semibold text-purple-900 mb-4 flex items-center gap-2">
+                <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
+                Patient Details
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                  <Label htmlFor="patient_name" className="text-purple-900 font-medium">Name *</Label>
+                  <Input
+                    id="patient_name"
+                    value={formData.patient_name}
+                    onChange={(e) => setFormData({ ...formData, patient_name: e.target.value })}
+                    required
+                    className="mt-1 border-purple-200 focus:ring-purple-500"
+                    data-testid="patient-name-input"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="patient_age" className="text-purple-900 font-medium">Age (Years) *</Label>
+                  <Input
+                    id="patient_age"
+                    type="number"
+                    min="0"
+                    value={formData.patient_age}
+                    onChange={(e) => setFormData({ ...formData, patient_age: e.target.value })}
+                    required
+                    className="mt-1 border-purple-200 focus:ring-purple-500"
+                    data-testid="patient-age-input"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="patient_gender" className="text-purple-900 font-medium">Gender *</Label>
+                  <Select
+                    value={formData.patient_gender}
+                    onValueChange={(value) => setFormData({ ...formData, patient_gender: value })}
+                  >
+                    <SelectTrigger className="mt-1 border-purple-200" data-testid="patient-gender-select">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Male">Male</SelectItem>
+                      <SelectItem value="Female">Female</SelectItem>
+                      <SelectItem value="Other">Other</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            </div>
+
+            {/* Procedure & Anaesthesia Section */}
+            <div className="bg-gradient-to-r from-green-50 to-emerald-50 p-6 rounded-xl border border-green-200">
+              <h3 className="text-lg font-semibold text-green-900 mb-4 flex items-center gap-2">
+                <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                Procedure & Anaesthesia Details
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="procedure" className="text-green-900 font-medium">Procedure *</Label>
+                  <Input
+                    id="procedure"
+                    value={formData.procedure}
+                    onChange={(e) => setFormData({ ...formData, procedure: e.target.value })}
+                    required
+                    className="mt-1 border-green-200 focus:ring-green-500"
+                    data-testid="procedure-input"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="anaesthesia_given" className="text-green-900 font-medium">Anaesthesia Given *</Label>
+                  <Input
+                    id="anaesthesia_given"
+                    value={formData.anaesthesia_given}
+                    onChange={(e) => setFormData({ ...formData, anaesthesia_given: e.target.value })}
+                    required
+                    className="mt-1 border-green-200 focus:ring-green-500"
+                    data-testid="anaesthesia-input"
+                  />
+                </div>
+                <div className="md:col-span-2">
+                  <Label htmlFor="asa_grade" className="text-green-900 font-medium">ASA Physical Status Classification *</Label>
+                  <Select
+                    value={formData.asa_grade}
+                    onValueChange={(value) => setFormData({ ...formData, asa_grade: value })}
+                  >
+                    <SelectTrigger className="mt-1 border-green-200" data-testid="asa-grade-select">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="ASA I">ASA I - Normal healthy patient</SelectItem>
+                      <SelectItem value="ASA II">ASA II - Mild systemic disease</SelectItem>
+                      <SelectItem value="ASA III">ASA III - Severe systemic disease</SelectItem>
+                      <SelectItem value="ASA IV">ASA IV - Severe disease that is a constant threat to life</SelectItem>
+                      <SelectItem value="ASA V">ASA V - Moribund patient not expected to survive</SelectItem>
+                      <SelectItem value="ASA VI">ASA VI - Brain-dead organ donor</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            </div>
+
+            {/* Financial Details Section */}
+            <div className="bg-gradient-to-r from-orange-50 to-amber-50 p-6 rounded-xl border border-orange-200">
+              <h3 className="text-lg font-semibold text-orange-900 mb-4 flex items-center gap-2">
+                <div className="w-2 h-2 bg-orange-500 rounded-full"></div>
+                Financial Details
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="currency" className="text-orange-900 font-medium">Currency *</Label>
+                  <Select
+                    value={formData.currency}
+                    onValueChange={(value) => setFormData({ ...formData, currency: value })}
+                  >
+                    <SelectTrigger className="mt-1 border-orange-200" data-testid="currency-select">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="INR">INR (₹) - Indian Rupee</SelectItem>
+                      <SelectItem value="USD">USD ($) - US Dollar</SelectItem>
+                      <SelectItem value="EUR">EUR (€) - Euro</SelectItem>
+                      <SelectItem value="GBP">GBP (£) - British Pound</SelectItem>
+                      <SelectItem value="AED">AED (د.إ) - UAE Dirham</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label htmlFor="charges" className="text-orange-900 font-medium">Charges *</Label>
+                  <Input
+                    id="charges"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value={formData.charges}
+                    onChange={(e) => setFormData({ ...formData, charges: e.target.value })}
+                    required
+                    className="mt-1 border-orange-200 focus:ring-orange-500"
+                    data-testid="charges-input"
+                    placeholder="0.00"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Remark Section */}
+            <div className="bg-gradient-to-r from-rose-50 to-pink-50 p-6 rounded-xl border border-rose-200">
+              <h3 className="text-lg font-semibold text-rose-900 mb-4 flex items-center gap-2">
+                <div className="w-2 h-2 bg-rose-500 rounded-full"></div>
+                Additional Information
+              </h3>
+              <div>
+                <Label htmlFor="remark" className="text-rose-900 font-medium">Remark</Label>
+                <textarea
+                  id="remark"
+                  value={formData.remark}
+                  onChange={(e) => setFormData({ ...formData, remark: e.target.value })}
+                  className="w-full mt-1 px-3 py-2 border border-rose-200 rounded-md focus:ring-rose-500 focus:border-rose-500 min-h-[80px]"
+                  data-testid="remark-input"
+                  placeholder="Enter any additional notes or remarks..."
+                />
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-3 pt-4 border-t border-slate-200">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleCloseDialog}
+                className="border-slate-300 hover:bg-slate-100"
+                data-testid="cancel-button"
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white btn-primary shadow-lg"
+                data-testid="submit-button"
+              >
+                Create Record
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
