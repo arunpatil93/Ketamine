@@ -12,11 +12,18 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
+// Helper function to round minutes to nearest 5
+const roundToNearest5 = (minutes) => {
+  const num = parseInt(minutes);
+  const rounded = Math.round(num / 5) * 5;
+  return (rounded === 60 ? 55 : rounded).toString().padStart(2, '0');
+};
+
 // Helper function to get current time in 12-hour format
 const getCurrentTime12Hour = () => {
   const now = new Date();
   let hours = now.getHours();
-  const minutes = now.getMinutes().toString().padStart(2, '0');
+  const minutes = roundToNearest5(now.getMinutes().toString());
   const ampm = hours >= 12 ? 'PM' : 'AM';
   hours = hours % 12;
   hours = hours ? hours : 12;
@@ -39,7 +46,8 @@ const to12Hour = (time24) => {
   const ampm = hours >= 12 ? 'PM' : 'AM';
   hours = hours % 12;
   hours = hours ? hours : 12;
-  return { hours: hours.toString(), minutes: m || '00', ampm };
+  const roundedMinutes = roundToNearest5(m || '00');
+  return { hours: hours.toString(), minutes: roundedMinutes, ampm };
 };
 
 const getCurrencySymbol = (currency) => {
