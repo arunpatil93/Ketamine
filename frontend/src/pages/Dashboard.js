@@ -221,12 +221,25 @@ const Dashboard = () => {
         thisMonthCharges: thisMonthRecords.reduce((sum, r) => sum + r.charges, 0),
       });
 
-      setRecentRecords(records.slice(0, 5));
+      // Show only current month's records in recent cases (sorted by date desc)
+      const sortedThisMonth = thisMonthRecords.sort((a, b) => {
+        const dateTimeA = `${a.date} ${a.time_in || '00:00'}`;
+        const dateTimeB = `${b.date} ${b.time_in || '00:00'}`;
+        return dateTimeB.localeCompare(dateTimeA);
+      });
+      setRecentRecords(sortedThisMonth.slice(0, 10));
       setLoading(false);
     } catch (error) {
       console.error('Error fetching dashboard data:', error);
       setLoading(false);
     }
+  };
+
+  // Format date to DD/MM/YYYY
+  const formatDate = (dateStr) => {
+    if (!dateStr) return '-';
+    const [year, month, day] = dateStr.split('-');
+    return `${day}/${month}/${year}`;
   };
 
   const handleOpenDialog = () => {
@@ -397,12 +410,12 @@ const Dashboard = () => {
       <Card className="border-purple-200 shadow-xl bg-white/95 backdrop-blur" data-testid="recent-records-card">
         <CardHeader className="border-b border-purple-100 bg-gradient-to-r from-purple-50 to-pink-50">
           <CardTitle className="text-2xl font-semibold text-purple-900" style={{ fontFamily: 'Plus Jakarta Sans' }}>
-            Recent Records
+            This Month's Cases
           </CardTitle>
         </CardHeader>
         <CardContent className="p-0">
           {recentRecords.length === 0 ? (
-            <div className="p-8 text-center text-slate-500">No records found</div>
+            <div className="p-8 text-center text-slate-500">No records found for this month</div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full">
@@ -436,7 +449,7 @@ const Dashboard = () => {
                       data-testid={`recent-record-${index}`}
                     >
                       <td className="py-3 px-4 text-slate-700 font-medium">{record.serial_number}</td>
-                      <td className="py-3 px-4 text-slate-700">{record.date}</td>
+                      <td className="py-3 px-4 text-slate-700">{formatDate(record.date)}</td>
                       <td className="py-3 px-4 text-slate-700">{record.hospital_name}</td>
                       <td className="py-3 px-4 text-slate-700">{record.patient.name}</td>
                       <td className="py-3 px-4 text-slate-700">{record.procedure}</td>

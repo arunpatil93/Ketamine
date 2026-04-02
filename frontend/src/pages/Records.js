@@ -66,11 +66,19 @@ const getCurrencySymbol = (currency) => {
   return symbols[currency] || currency;
 };
 
+// Format date to DD/MM/YYYY
+const formatDate = (dateStr) => {
+  if (!dateStr) return '-';
+  const [year, month, day] = dateStr.split('-');
+  return `${day}/${month}/${year}`;
+};
+
 const Records = () => {
   const [records, setRecords] = useState([]);
   const [filteredRecords, setFilteredRecords] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
+  const [selectedMonth, setSelectedMonth] = useState('all');
   const [showDialog, setShowDialog] = useState(false);
   const [editingRecord, setEditingRecord] = useState(null);
   const [formLayout, setFormLayout] = useState('columnar');
@@ -104,6 +112,24 @@ const Records = () => {
     currency: 'INR',
     remark: '',
   });
+
+  // Get unique months from records
+  const getAvailableMonths = () => {
+    const months = new Set();
+    records.forEach(r => {
+      if (r.date) {
+        const [year, month] = r.date.split('-');
+        months.add(`${year}-${month}`);
+      }
+    });
+    return Array.from(months).sort().reverse();
+  };
+
+  const getMonthLabel = (monthStr) => {
+    const [year, month] = monthStr.split('-');
+    const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return `${monthNames[parseInt(month) - 1]} ${year}`;
+  };
 
   // OCR Image Processing
   const handleImageCapture = async (event) => {
@@ -204,14 +230,25 @@ const Records = () => {
   );
 
   useEffect(() => {
-    const filtered = records.filter(
-      (record) =>
-        record.hospital_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        record.patient.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        record.procedure.toLowerCase().includes(searchTerm.toLowerCase())
-    );
+    let filtered = records;
+    
+    // Filter by month
+    if (selectedMonth !== 'all') {
+      filtered = filtered.filter(record => record.date && record.date.startsWith(selectedMonth));
+    }
+    
+    // Filter by search term
+    if (searchTerm) {
+      filtered = filtered.filter(
+        (record) =>
+          record.hospital_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          record.patient.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          record.procedure.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+    }
+    
     setFilteredRecords(filtered);
-  }, [searchTerm, records]);
+  }, [searchTerm, records, selectedMonth]);
 
   const fetchRecords = async () => {
     try {
@@ -366,16 +403,33 @@ const Records = () => {
 
       <Card className="border-purple-200 shadow-xl bg-white/95 backdrop-blur">
         <CardHeader className="border-b border-purple-100 bg-gradient-to-r from-purple-50 to-pink-50">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-purple-400" />
-            <Input
-              type="text"
-              placeholder="Search by hospital, patient, or procedure..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10 h-12 border-purple-200 focus:ring-purple-500"
-              data-testid="search-input"
-            />
+          <div className="flex flex-col sm:flex-row gap-4">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-purple-400" />
+              <Input
+                type="text"
+                placeholder="Search by hospital, patient, or procedure..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-10 h-12 border-purple-200 focus:ring-purple-500"
+                data-testid="search-input"
+              />
+            </div>
+            <div className="w-full sm:w-48">
+              <Select value={selectedMonth} onValueChange={setSelectedMonth}>
+                <SelectTrigger className="h-12 border-purple-200" data-testid="month-filter">
+                  <SelectValue placeholder="Filter by Month" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Months</SelectItem>
+                  {getAvailableMonths().map((month) => (
+                    <SelectItem key={month} value={month}>
+                      {getMonthLabel(month)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
         </CardHeader>
         <CardContent className="p-0">
@@ -414,12 +468,12 @@ const Records = () => {
                       data-testid={`record-row-${index}`}
                     >
                       <td className="py-3 px-4 text-slate-700 font-bold text-purple-600">{record.serial_number}</td>
-                      <td className="py-3 px-4 text-slate-700">{record.date}</td>
+                      <td className="py-3 px-4 text-slate-700">{formatDate(record.date)}</td>
                       <td className="py-3 px-4 text-slate-700">{record.time_in || '-'}</td>
                       <td className="py-3 px-4 text-slate-700">{record.time_out || '-'}</td>
                       <td className="py-3 px-4 text-slate-700">{record.hospital_name}</td>
                       <td className="py-3 px-4">
-                        <span className="inline-block px-2 py-1 text-xs font-semibold rounded-full bg-gradient-to-r from-violet-500 to-purple-500 text-white">
+                        <span className="inline-block px-2 py-1 text-[10px] font-semibold rounded-full bg-gradient-to-r from-violet-500 to-purple-500 text-white whitespace-nowrap">
                           {record.department || 'General Surgery'}
                         </span>
                       </td>
@@ -429,7 +483,7 @@ const Records = () => {
                       </td>
                       <td className="py-3 px-4 text-slate-700">{record.procedure}</td>
                       <td className="py-3 px-4">
-                        <span className="inline-block px-2 py-1 text-xs font-semibold rounded-full bg-gradient-to-r from-blue-500 to-cyan-500 text-white">
+                        <span className="inline-block px-2 py-1 text-[10px] font-semibold rounded-full bg-gradient-to-r from-blue-500 to-cyan-500 text-white">
                           {record.asa_grade || 'N/A'}
                         </span>
                       </td>
